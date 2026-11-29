@@ -53,7 +53,9 @@
     "signOut": "Sign out",
     "branch": "Branch",
     "openMenu": "Open menu",
-    "menu": "Menu"
+    "menu": "Menu",
+    "collapse": "Show less",
+    "expand": "Show more"
   },
   "Pos": {
     "header": {

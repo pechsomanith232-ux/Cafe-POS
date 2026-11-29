@@ -53,7 +53,9 @@
     "signOut": "ចាកចេញ",
     "branch": "សាខា",
     "openMenu": "បើកម៉ឺនុយ",
-    "menu": "ម៉ឺនុយ"
+    "menu": "ម៉ឺនុយ",
+    "collapse": "បង្ហាញតិច",
+    "expand": "បង្ហាញច្រើន"
   },
   "Pos": {
     "header": {

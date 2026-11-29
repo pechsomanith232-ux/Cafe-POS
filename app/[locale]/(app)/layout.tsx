@@ -12,7 +12,8 @@ export default async function AppLayout({ params, children }: LayoutProps<"/[loc
   setRequestLocale(locale as Locale); // validated by app/[locale]/layout.tsx
   return (
     <div className="flex min-h-screen w-full">
-      <aside className="hidden w-60 shrink-0 border-r bg-sidebar md:block print:hidden">
+      {/* The sidebar marks itself data-sidebar-collapsed; the aside then shrinks to an icon strip. */}
+      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 border-r bg-sidebar transition-[width] duration-200 has-[[data-sidebar-collapsed]]:w-16 md:block print:hidden">
         <Suspense fallback={<SidebarSkeleton />}>
           <AppSidebar />
         </Suspense>
