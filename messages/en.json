@@ -6,7 +6,8 @@
     "dashboard": "Dashboard · Café POS",
     "pos": "POS · Café POS",
     "kitchen": "Kitchen · Café POS",
-    "receipt": "Receipt · Café POS"
+    "receipt": "Receipt · Café POS",
+    "reports": "Reports · Café POS"
   },
   "LanguageSwitcher": {
     "label": "Language",
@@ -404,5 +405,100 @@
     "ready": "Ready",
     "served": "Served",
     "off": "The kitchen screen is turned off for this branch. Turn it on in Settings → POS settings."
+  },
+  "ReportsLibrary": {
+    "title": "Report Library",
+    "description": "Every report filters by branch and dates, exports to CSV and prints.",
+    "emptyTitle": "Select a report to get started",
+    "emptyText": "Choose a report from the list to see it here.",
+    "count": "{count, plural, one {# report available} other {# reports available}}",
+    "opensPage": "Opens its own page",
+    "listLabel": "Reports",
+    "groups": {
+      "sales": "Sales",
+      "profit": "Profit",
+      "inventory": "Inventory",
+      "purchasing": "Purchasing",
+      "customers": "Customers",
+      "audit": "Audit"
+    },
+    "items": {
+      "sales": {
+        "title": "Sales summary",
+        "text": "Gross, discounts, refunds, net, tax, orders and average ticket by day and hour."
+      },
+      "salesByItem": {
+        "title": "Sales by product",
+        "text": "By product, category, variant or modifier, with share of sales."
+      },
+      "payments": {
+        "title": "Payments & currency",
+        "text": "Takings by method and currency; riel vs dollar cash."
+      },
+      "staff": {
+        "title": "Sales by staff",
+        "text": "Orders, voids and refunds per staff member."
+      },
+      "shifts": {
+        "title": "Shift reports",
+        "text": "Every shift with its X/Z report."
+      },
+      "voidRefund": {
+        "title": "Void & refund log",
+        "text": "Who voided or refunded, who approved, and why."
+      },
+      "profit": {
+        "title": "Profit / COGS",
+        "text": "Net sales − cost of goods from the stock ledger, by product and category."
+      },
+      "branches": {
+        "title": "Branch comparison",
+        "text": "Sales and profit side by side for every branch."
+      },
+      "stockValuation": {
+        "title": "Stock on hand & value",
+        "text": "Quantity × average cost, as of any date."
+      },
+      "movements": {
+        "title": "Stock movement history",
+        "text": "Every movement with a running balance."
+      },
+      "reorder": {
+        "title": "Low stock & reorder",
+        "text": "Items at or below their reorder level, with a suggested order."
+      },
+      "waste": {
+        "title": "Waste & adjustments",
+        "text": "Stock written off, by reason and value."
+      },
+      "usage": {
+        "title": "Theoretical vs actual usage",
+        "text": "Recipe usage against what counts and adjustments say was used."
+      },
+      "apAging": {
+        "title": "AP aging",
+        "text": "What you owe suppliers by age, down to each invoice."
+      },
+      "supplierStatement": {
+        "title": "Supplier statement",
+        "text": "Invoices, payments and running balance for a supplier."
+      },
+      "directPurchases": {
+        "title": "Direct purchases",
+        "text": "Pay-now purchases, how they were paid, and drawer pay-outs."
+      },
+      "arAging": {
+        "title": "AR aging",
+        "text": "What customers owe on account, by age."
+      },
+      "customerStatement": {
+        "title": "Customer statement",
+        "text": "Charges, payments and running balance for a customer."
+      },
+      "audit": {
+        "title": "Audit log",
+        "text": "Every sensitive action: who, what, when."
+      }
+    }
   }
 }
