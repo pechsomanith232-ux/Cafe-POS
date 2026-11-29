@@ -53,7 +53,9 @@
     "signOut": "Sign out",
     "branch": "Branch",
     "openMenu": "Open menu",
-    "menu": "Menu"
+    "menu": "Menu",
+    "collapse": "Show less",
+    "expand": "Show more"
   },
   "Pos": {
     "header": {
@@ -499,6 +501,51 @@
         "title": "Audit log",
         "text": "Every sensitive action: who, what, when."
       }
+    }
+  },
+  "Profile": {
+    "title": "My profile",
+    "open": "Open my profile",
+    "signOut": "Sign out",
+    "memberSince": "Since {date}",
+    "tabs": {
+      "profile": "Profile",
+      "password": "Password",
+      "pin": "Manager PIN",
+      "preferences": "Preferences"
+    },
+    "fullName": "Full name",
+    "emailHint": "You sign in with this email. Ask an admin to change it.",
+    "save": "Save changes",
+    "saved": "Profile saved.",
+    "details": {
+      "title": "Account details",
+      "email": "Email",
+      "role": "Role",
+      "branch": "Branch",
+      "memberSince": "Member since"
+    },
+    "password": {
+      "title": "Change password",
+      "hint": "At least 8 characters. Your other devices will be signed out.",
+      "current": "Current password",
+      "new": "New password",
+      "repeat": "Repeat new password",
+      "submit": "Change password",
+      "mismatch": "The new passwords don't match.",
+      "failed": "Couldn't change the password.",
+      "changed": "Password changed. Other devices were signed out."
+    },
+    "pin": {
+      "title": "Manager PIN",
+      "hint": "4–6 digits. Used to approve voids, refunds and large discounts.",
+      "new": "New PIN",
+      "submit": "Save PIN",
+      "saved": "PIN saved."
+    },
+    "preferences": {
+      "title": "Language",
+      "hint": "The language the app is shown in on this device."
     }
   }
 }
