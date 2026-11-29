@@ -217,7 +217,7 @@ export async function upsertProduct(
   }
 }
 
-/** Set or clear the product image key (the file itself is handled by lib/storage). Returns the old key. */
+/** Set or clear the product image key (the file itself is handled by backend/storage). Returns the old key. */
 export async function setProductImageKey(ctx: AppContext, productId: string, imageKey: string | null): Promise<string | null> {
   requireMenuManage(ctx);
   return inTransaction(ctx, async (tx, ctx) => {

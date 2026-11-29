@@ -3,7 +3,7 @@ import { createdAt, id } from "./columns";
 import { branches, organizations } from "./org";
 
 /**
- * Append-only audit log (plan §5.7). Written by lib/services/audit.ts inside
+ * Append-only audit log (plan §5.7). Written by backend/services/audit.ts inside
  * the same transaction as the change. A trigger blocks UPDATE and DELETE.
  * user_id / approved_by are plain text (no FK) so history survives anything.
  */

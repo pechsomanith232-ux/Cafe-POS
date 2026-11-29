@@ -88,7 +88,7 @@ export const itemUnits = pgTable(
 
 /**
  * Current stock per item per branch. Changed ONLY by applyStockMovement
- * (lib/services/stock.ts), except reorder_level which is a setting.
+ * (backend/services/stock.ts), except reorder_level which is a setting.
  */
 export const stockLevels = pgTable(
   "stock_levels",
