@@ -309,7 +309,7 @@ export function PosScreen(p: Props) {
             </button>
           ))}
         </div>
-        <ul className="min-h-0 flex-1 divide-y overflow-y-auto px-3" aria-label={tc("cart")}>
+        <ul className="grid min-h-0 flex-1 content-start gap-2 overflow-y-auto px-3 pb-2" aria-label={tc("cart")}>
           {hydrated && cart.lines.length === 0 && (
             <li className="flex flex-col items-center gap-3 py-16 text-center">
               <span className="flex size-14 items-center justify-center rounded-full bg-primary/10 text-primary"><ShoppingBasket className="size-6" /></span>
@@ -319,28 +319,35 @@ export function PosScreen(p: Props) {
           )}
           {hydrated && cart.lines.map((l, i) => {
             const t = totals.lines[i];
+            const unit = Number(l.unitPrice) + l.modifiers.reduce((sum, m) => sum + Number(m.priceDelta), 0);
+            // Compact card: name + total on top, price × qty and the controls below, so more lines fit.
+            const stepBtn = "size-9 rounded-lg border-border bg-card shadow-xs";
             return (
-              <li key={l.key} className="py-3" data-testid="cart-line">
+              <li key={l.key} className="rounded-xl border bg-muted/40 px-3 py-2" data-testid="cart-line">
                 <div className="flex items-start gap-2">
                   <div className="min-w-0 flex-1">
-                    <div className="text-sm font-medium leading-tight">{l.productName}{l.variantName !== l.productName && <span className="font-normal"> · {l.variantName}</span>}</div>
-                    {l.modifiers.length > 0 && <div className="text-xs text-muted-foreground">{l.modifiers.map((m) => m.name).join(", ")}</div>}
-                    {l.note && <div className="text-xs italic text-muted-foreground">“{l.note}”</div>}
+                    <div className="truncate text-sm font-medium leading-tight" title={l.productName}>{l.productName}{l.variantName !== l.productName && <span className="font-normal text-muted-foreground"> · {l.variantName}</span>}</div>
+                    {l.modifiers.length > 0 && <div className="truncate text-xs text-muted-foreground">{l.modifiers.map((m) => m.name).join(", ")}</div>}
+                    {l.note && <div className="truncate text-xs italic text-muted-foreground">“{l.note}”</div>}
                     {l.discount && <div className="text-xs text-success">−{l.discount.type === "percent" ? `${Number(l.discount.value)}%` : usd(l.discount.value)} ({usd(t?.lineDiscount)}){l.discount.reason ? ` · ${l.discount.reason}` : ""}</div>}
                     {l.sent && <Badge variant="secondary" className="mt-0.5 text-[10px]">{tc("sentBadge")}</Badge>}
                   </div>
-                  <span className="text-sm tabular-nums">{usd(t?.net)}</span>
+                  <span className="text-sm font-semibold tabular-nums">{usd(t?.net)}</span>
                 </div>
-                {!l.sent && (
-                  <div className="mt-1 flex items-center gap-1">
-                    <Button variant="outline" size="icon" className="size-12" aria-label={tc("less", { name: l.productName })} onClick={() => (l.qty > 1 ? cart.setQty(l.key, l.qty - 1) : cart.remove(l.key))}><Minus /></Button>
-                    <span className="w-8 text-center text-sm font-medium tabular-nums">{l.qty}</span>
-                    <Button variant="outline" size="icon" className="size-12" aria-label={tc("more", { name: l.productName })} onClick={() => cart.setQty(l.key, l.qty + 1)}><Plus /></Button>
-                    <Button variant="ghost" className="ms-auto h-12" onClick={() => setDiscountFor(l.key)}><Percent /> {tc("discount")}</Button>
-                    <Button variant="ghost" size="icon" className="size-12 text-muted-foreground hover:text-destructive" aria-label={tc("removeLine", { name: l.productName })} onClick={() => cart.remove(l.key)}><Trash2 /></Button>
-                  </div>
-                )}
-                {l.sent && <div className="mt-0.5 text-xs text-muted-foreground">× {l.qty}</div>}
+                <div className="mt-1.5 flex items-center gap-1.5">
+                  <span className="me-auto text-xs text-muted-foreground tabular-nums">{usd(unit)} × {l.qty}</span>
+                  {!l.sent && (
+                    <>
+                      <Button variant="outline" size="sm" className={cn("h-9 rounded-lg bg-card px-2.5 shadow-xs", l.discount && "border-success/50 text-success")} aria-label={tc("lineDiscount", { name: l.productName })} title={tc("discount")} onClick={() => setDiscountFor(l.key)}><Percent /></Button>
+                      <div className="flex items-center gap-1">
+                        <Button variant="outline" size="icon" className={stepBtn} aria-label={tc("less", { name: l.productName })} onClick={() => (l.qty > 1 ? cart.setQty(l.key, l.qty - 1) : cart.remove(l.key))}><Minus /></Button>
+                        <span className="w-7 text-center text-sm font-semibold tabular-nums">{l.qty}</span>
+                        <Button variant="outline" size="icon" className={cn(stepBtn, "border-primary/40 text-primary hover:bg-primary/10 hover:text-primary")} aria-label={tc("more", { name: l.productName })} onClick={() => cart.setQty(l.key, l.qty + 1)}><Plus /></Button>
+                      </div>
+                      <Button variant="ghost" size="icon" className="size-9 rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive" aria-label={tc("removeLine", { name: l.productName })} onClick={() => cart.remove(l.key)}><Trash2 /></Button>
+                    </>
+                  )}
+                </div>
               </li>
             );
           })}
