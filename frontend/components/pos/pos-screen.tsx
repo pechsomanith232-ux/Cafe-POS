@@ -43,6 +43,7 @@ type Disc = CartLineState["discount"];
 function DiscountDialog({ title, base, current, reasons, limit, onApply, onClose }: {
   title: string; base: string; current: Disc; reasons: string[]; limit: number | null; onApply: (d: Disc) => void; onClose: () => void;
 }) {
+  const t = useTranslations("Pos.discount");
   const [type, setType] = useState<"percent" | "amount">(current?.type ?? "percent");
   const [value, setValue] = useState(current ? String(Number(current.value)) : "");
   const [reason, setReason] = useState(current?.reason ?? "");
@@ -52,31 +53,31 @@ function DiscountDialog({ title, base, current, reasons, limit, onApply, onClose
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>On {usd(base)}.{limit === -1 ? " Any discount needs a manager's PIN." : limit !== null ? ` Above ${limit}% needs a manager's PIN.` : ""}</DialogDescription>
+          <DialogDescription>{t("on", { amount: usd(base) })}{limit === -1 ? ` ${t("anyNeedsPin")}` : limit !== null ? ` ${t("aboveNeedsPin", { limit })}` : ""}</DialogDescription>
         </DialogHeader>
         <div className="grid gap-3">
           <TogglePills className="grid grid-cols-2" itemClassName="h-12" value={type} onValueChange={setType}
-            options={[{ value: "percent", label: "%" }, { value: "amount", label: "$ amount" }]} />
-          <Input aria-label="Discount value" inputMode="decimal" className="h-12 text-lg" value={value} onChange={(e) => setValue(e.target.value)} placeholder={type === "percent" ? "e.g. 10" : "e.g. 0.50"} autoFocus />
+            options={[{ value: "percent", label: "%" }, { value: "amount", label: t("amount") }]} />
+          <Input aria-label={t("value")} inputMode="decimal" className="h-12 text-lg" value={value} onChange={(e) => setValue(e.target.value)} placeholder={type === "percent" ? t("examplePercent") : t("exampleAmount")} autoFocus />
           <div className="flex flex-wrap gap-2">{quick.map((q) => <Button key={q} type="button" variant="outline" className="h-12 min-w-16" onClick={() => setValue(q)}>{type === "percent" ? `${q}%` : usd(q)}</Button>)}</div>
           <Select value={reason || "none"} onValueChange={(r) => setReason(r === "none" ? "" : r)}>
-            <SelectTrigger className="w-full" aria-label="Discount reason"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="w-full" aria-label={t("reason")}><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="none">No reason</SelectItem>
+              <SelectItem value="none">{t("noReason")}</SelectItem>
               {reasons.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
             </SelectContent>
           </Select>
         </div>
         <DialogFooter>
-          {current && <Button variant="ghost" className="me-auto" onClick={() => { onApply(null); onClose(); }}>Remove</Button>}
+          {current && <Button variant="ghost" className="me-auto" onClick={() => { onApply(null); onClose(); }}>{t("remove")}</Button>}
           <Button onClick={() => {
             const v = value.trim();
-            if (!/^\d+(\.\d{1,4})?$/.test(v) || Number(v) <= 0) return void toast.error("Enter a discount greater than 0.");
-            if (type === "percent" && Number(v) > 100) return void toast.error("A percent discount can't be more than 100%.");
+            if (!/^\d+(\.\d{1,4})?$/.test(v) || Number(v) <= 0) return void toast.error(t("errPositive"));
+            if (type === "percent" && Number(v) > 100) return void toast.error(t("errOver100"));
             const pct = type === "percent" ? Number(v) : Number(base) > 0 ? (Number(v) / Number(base)) * 100 : 0;
-            if ((limit === -1 || (limit !== null && pct > limit)) && !reason) return void toast.error("Choose a reason — it's needed for discounts above the limit.");
+            if ((limit === -1 || (limit !== null && pct > limit)) && !reason) return void toast.error(t("errReason"));
             onApply({ type, value: v, reason: reason || null }); onClose();
-          }}>Apply</Button>
+          }}>{t("apply")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -84,21 +85,22 @@ function DiscountDialog({ title, base, current, reasons, limit, onApply, onClose
 }
 
 function OrdersDialog({ currentId, onClose, onPick }: { currentId: string | null; onClose: () => void; onPick: (o: OpenOrderRow) => void }) {
+  const t = useTranslations("Pos.orders");
   const [rows, setRows] = useState<OpenOrderRow[] | null>(null);
   useEffect(() => { openOrdersAction().then((r) => (r.ok ? setRows(r.data.filter((o) => o.id !== currentId)) : toast.error(r.error))); }, [currentId]);
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-lg">
-        <DialogHeader><DialogTitle>Unpaid orders</DialogTitle><DialogDescription>Held bills and orders still open (e.g. sent to the kitchen).</DialogDescription></DialogHeader>
+        <DialogHeader><DialogTitle>{t("title")}</DialogTitle><DialogDescription>{t("description")}</DialogDescription></DialogHeader>
         <div className="grid max-h-[60vh] gap-2 overflow-y-auto">
-          {rows === null && <p className="text-sm text-muted-foreground">Loading…</p>}
-          {rows?.length === 0 && <p className="text-sm text-muted-foreground">No other unpaid orders.</p>}
+          {rows === null && <p className="text-sm text-muted-foreground">{t("loading")}</p>}
+          {rows?.length === 0 && <p className="text-sm text-muted-foreground">{t("none")}</p>}
           {rows?.map((h) => (
             <button key={h.id} type="button" onClick={() => onPick(h)} className="flex items-center justify-between rounded-md border p-3 text-left hover:bg-accent">
               <span>
-                <span className="font-medium">#{h.queueNo} · {h.orderNo} <Badge variant={h.status === "held" ? "secondary" : "outline"}>{h.status === "held" ? "Held" : "Open"}</Badge></span>
+                <span className="font-medium">#{h.queueNo} · {h.orderNo} <Badge variant={h.status === "held" ? "secondary" : "outline"}>{h.status === "held" ? t("held") : t("open")}</Badge></span>
                 <span className="block text-xs text-muted-foreground">
-                  {h.orderType === "dine_in" ? `Dine-in${h.tableName ? ` · ${h.tableName}` : ""}` : "Takeaway"} · {h.itemCount} item{h.itemCount === 1 ? "" : "s"} · {h.createdByName} · {new Date(h.heldAt ?? h.updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                  {h.orderType === "dine_in" ? `${t("dineIn")}${h.tableName ? ` · ${h.tableName}` : ""}` : t("takeaway")} · {t("items", { count: h.itemCount })} · {h.createdByName} · {new Date(h.heldAt ?? h.updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                 </span>
               </span>
               <span className="font-medium tabular-nums">{usd(h.total)}</span>
@@ -150,7 +152,7 @@ export function PosScreen(p: Props) {
 
   const tap = (prod: PosMenu["products"][number]) => {
     const avail = prod.variants.filter((v) => v.isAvailable);
-    if (!avail.length) return void toast.error(`${prod.name} is sold out at this branch.`);
+    if (!avail.length) return void toast.error(tc("soldOutHere", { name: prod.name }));
     if (prod.variants.length === 1 && prod.groupIds.length === 0) {
       const v = avail[0];
       cart.add({ variantId: v.id, productId: prod.id, productName: prod.name, variantName: v.name, unitPrice: v.price, qty: 1, modifiers: [], note: "", discount: null });
@@ -169,11 +171,11 @@ export function PosScreen(p: Props) {
       }
       if (then === "hold") {
         cart.clear();
-        toast.success(`Bill #${r.data.queueNo} held.`);
+        toast.success(tc("held", { queue: r.data.queueNo }));
         router.refresh();
       } else {
         cart.load(r.data);
-        toast.success(then === "send" ? `Sent to kitchen — queue #${r.data.queueNo}` : `Saved ${r.data.orderNo}`);
+        toast.success(then === "send" ? tc("sent", { queue: r.data.queueNo }) : tc("saved", { orderNo: r.data.orderNo }));
       }
       return r;
     };
@@ -186,13 +188,13 @@ export function PosScreen(p: Props) {
   };
 
   const pick = (o: OpenOrderRow) => {
-    if (cart.lines.length) return void toast.error(cart.orderId ? "Hold the current order first." : "Hold or clear the current order first.");
+    if (cart.lines.length) return void toast.error(cart.orderId ? tc("holdFirst") : tc("holdOrClearFirst"));
     start(async () => {
       const r = o.status === "held" ? await resumeOrderAction(o.id, p.registerId) : await openOrderAction(o.id);
       if (!r.ok) return void toast.error(r.error);
       cart.load(r.data);
       setShowHeld(false);
-      toast.success(`Order #${r.data.queueNo} ${o.status === "held" ? "resumed" : "opened"}.`);
+      toast.success(o.status === "held" ? tc("resumed", { queue: r.data.queueNo }) : tc("reopened", { queue: r.data.queueNo }));
       router.refresh();
     });
   };
@@ -247,11 +249,11 @@ export function PosScreen(p: Props) {
         <div className="flex gap-2">
           <div className="relative w-56 shrink-0">
             <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input ref={search} className="h-12 bg-card ps-9" placeholder="Search (F2)" aria-label="Search products" value={query} onChange={(e) => setQuery(e.target.value)} />
+            <Input ref={search} className="h-12 bg-card ps-9" placeholder={tc("search")} aria-label={tc("searchLabel")} value={query} onChange={(e) => setQuery(e.target.value)} />
           </div>
           <TogglePills pill className="min-w-0 overflow-x-auto pb-1 [scrollbar-width:thin]" itemClassName="h-12 shrink-0 px-5" value={category} onValueChange={setCategory}
             aria-label={tc("categories")}
-            options={[{ value: "all", label: "All" }, ...p.menu.categories.map((c) => ({ value: c.id, label: c.name, color: colors[c.id] }))]} />
+            options={[{ value: "all", label: tc("all") }, ...p.menu.categories.map((c) => ({ value: c.id, label: c.name, color: colors[c.id] }))]} />
         </div>
         <div className="grid min-h-0 flex-1 auto-rows-min content-start grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-3 overflow-y-auto pe-1 pb-1">
           {products.map((prod) => {
@@ -270,13 +272,13 @@ export function PosScreen(p: Props) {
                 <span className="flex flex-1 flex-col justify-center gap-0.5 px-3 py-2">
                   <span className="line-clamp-2 text-sm font-medium leading-snug">{prod.name}</span>
                   <span className={cn("text-sm font-semibold tabular-nums", soldOut ? "text-muted-foreground" : "text-primary")}>
-                    {soldOut ? "Sold out" : Math.min(...prices) === Math.max(...prices) ? usd(prices[0]) : `${usd(Math.min(...prices))}+`}
+                    {soldOut ? tc("soldOut") : Math.min(...prices) === Math.max(...prices) ? usd(prices[0]) : `${usd(Math.min(...prices))}+`}
                   </span>
                 </span>
               </button>
             );
           })}
-          {products.length === 0 && <p className="col-span-full p-6 text-center text-sm text-muted-foreground">No products{query ? ` matching "${query}"` : ""}.</p>}
+          {products.length === 0 && <p className="col-span-full p-6 text-center text-sm text-muted-foreground">{query ? tc("noMatch", { query }) : tc("noProducts")}</p>}
         </div>
       </section>
 
@@ -284,30 +286,30 @@ export function PosScreen(p: Props) {
       <aside className="flex min-h-0 flex-col border-s bg-card">
         <div className="flex items-center gap-2 border-b p-3">
           <TogglePills className="grid flex-1 grid-cols-2" itemClassName="h-12" value={cart.orderType} onValueChange={(t) => cart.setOrderType(t)}
-            options={[{ value: "takeaway", label: "Takeaway" }, { value: "dine_in", label: "Dine-in" }]} />
+            options={[{ value: "takeaway", label: tc("takeaway") }, { value: "dine_in", label: tc("dineIn") }]} />
           {cart.orderType === "dine_in" && (
             <Select value={cart.tableId ?? "none"} onValueChange={(v) => cart.setTable(v === "none" ? null : v)}>
-              <SelectTrigger className="data-[size=default]:h-12 w-28" aria-label="Table"><SelectValue placeholder="Table" /></SelectTrigger>
+              <SelectTrigger className="data-[size=default]:h-12 w-28" aria-label={tc("table")}><SelectValue placeholder={tc("table")} /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="none">No table</SelectItem>
+                <SelectItem value="none">{tc("noTable")}</SelectItem>
                 {p.tables.map((t) => <SelectItem key={t.id} value={t.id}>{t.name}{t.area ? ` · ${t.area}` : ""}</SelectItem>)}
               </SelectContent>
             </Select>
           )}
         </div>
         <div className="flex min-h-10 items-center justify-between px-3 pt-2 text-xs text-muted-foreground">
-          <span data-testid="order-label">{cart.orderNo ? `#${cart.queueNo} · ${cart.orderNo}` : "New order"}</span>
+          <span data-testid="order-label">{cart.orderNo ? `#${cart.queueNo} · ${cart.orderNo}` : tc("newOrder")}</span>
           {cart.lines.length > 0 && (cart.orderId ? (
             // A saved order is never dropped: "New order" holds it (it stays under Orders).
-            p.canHold && <button type="button" className="hover:text-foreground" disabled={pending} onClick={() => save("hold")}>Hold &amp; new order</button>
+            p.canHold && <button type="button" className="hover:text-foreground" disabled={pending} onClick={() => save("hold")}>{tc("holdAndNew")}</button>
           ) : (
             <button type="button" className={cn("hover:text-destructive", confirmClear && "font-medium text-destructive")}
               onClick={() => { if (!confirmClear) { setConfirmClear(true); setTimeout(() => setConfirmClear(false), 3000); return; } cart.clear(); setConfirmClear(false); }}>
-              {confirmClear ? "Tap again to clear" : "Clear"}
+              {confirmClear ? tc("tapAgain") : tc("clear")}
             </button>
           ))}
         </div>
-        <ul className="min-h-0 flex-1 divide-y overflow-y-auto px-3" aria-label="Cart">
+        <ul className="min-h-0 flex-1 divide-y overflow-y-auto px-3" aria-label={tc("cart")}>
           {hydrated && cart.lines.length === 0 && (
             <li className="flex flex-col items-center gap-3 py-16 text-center">
               <span className="flex size-14 items-center justify-center rounded-full bg-primary/10 text-primary"><ShoppingBasket className="size-6" /></span>
@@ -325,17 +327,17 @@ export function PosScreen(p: Props) {
                     {l.modifiers.length > 0 && <div className="text-xs text-muted-foreground">{l.modifiers.map((m) => m.name).join(", ")}</div>}
                     {l.note && <div className="text-xs italic text-muted-foreground">“{l.note}”</div>}
                     {l.discount && <div className="text-xs text-success">−{l.discount.type === "percent" ? `${Number(l.discount.value)}%` : usd(l.discount.value)} ({usd(t?.lineDiscount)}){l.discount.reason ? ` · ${l.discount.reason}` : ""}</div>}
-                    {l.sent && <Badge variant="secondary" className="mt-0.5 text-[10px]">Sent to kitchen</Badge>}
+                    {l.sent && <Badge variant="secondary" className="mt-0.5 text-[10px]">{tc("sentBadge")}</Badge>}
                   </div>
                   <span className="text-sm tabular-nums">{usd(t?.net)}</span>
                 </div>
                 {!l.sent && (
                   <div className="mt-1 flex items-center gap-1">
-                    <Button variant="outline" size="icon" className="size-12" aria-label={`Less ${l.productName}`} onClick={() => (l.qty > 1 ? cart.setQty(l.key, l.qty - 1) : cart.remove(l.key))}><Minus /></Button>
+                    <Button variant="outline" size="icon" className="size-12" aria-label={tc("less", { name: l.productName })} onClick={() => (l.qty > 1 ? cart.setQty(l.key, l.qty - 1) : cart.remove(l.key))}><Minus /></Button>
                     <span className="w-8 text-center text-sm font-medium tabular-nums">{l.qty}</span>
-                    <Button variant="outline" size="icon" className="size-12" aria-label={`More ${l.productName}`} onClick={() => cart.setQty(l.key, l.qty + 1)}><Plus /></Button>
-                    <Button variant="ghost" className="ms-auto h-12" onClick={() => setDiscountFor(l.key)}><Percent /> Discount</Button>
-                    <Button variant="ghost" size="icon" className="size-12 text-muted-foreground hover:text-destructive" aria-label={`Remove ${l.productName}`} onClick={() => cart.remove(l.key)}><Trash2 /></Button>
+                    <Button variant="outline" size="icon" className="size-12" aria-label={tc("more", { name: l.productName })} onClick={() => cart.setQty(l.key, l.qty + 1)}><Plus /></Button>
+                    <Button variant="ghost" className="ms-auto h-12" onClick={() => setDiscountFor(l.key)}><Percent /> {tc("discount")}</Button>
+                    <Button variant="ghost" size="icon" className="size-12 text-muted-foreground hover:text-destructive" aria-label={tc("removeLine", { name: l.productName })} onClick={() => cart.remove(l.key)}><Trash2 /></Button>
                   </div>
                 )}
                 {l.sent && <div className="mt-0.5 text-xs text-muted-foreground">× {l.qty}</div>}
@@ -344,29 +346,29 @@ export function PosScreen(p: Props) {
           })}
         </ul>
         <div className="grid gap-1.5 border-t bg-muted/30 p-3 text-sm">
-          <div className="flex justify-between"><span>Subtotal</span><span className="tabular-nums">{usd(totals.subtotal)}</span></div>
+          <div className="flex justify-between"><span>{tc("subtotal")}</span><span className="tabular-nums">{usd(totals.subtotal)}</span></div>
           <div className="flex items-center justify-between">
             <button type="button" className="text-left text-success hover:underline disabled:text-muted-foreground" disabled={!cart.lines.length} onClick={() => setDiscountFor("order")}>
-              {cart.orderDiscount ? `Order discount ${cart.orderDiscount.type === "percent" ? `${Number(cart.orderDiscount.value)}%` : ""}` : "+ Order discount"}
+              {cart.orderDiscount ? `${tc("orderDiscount")} ${cart.orderDiscount.type === "percent" ? `${Number(cart.orderDiscount.value)}%` : ""}` : tc("addOrderDiscount")}
             </button>
             {Number(totals.orderDiscount) > 0 && <span className="tabular-nums text-success">−{usd(totals.orderDiscount)}</span>}
           </div>
           {Number(p.tax.rate) > 0 && (
-            <div className="flex justify-between text-muted-foreground"><span>Tax {Number(p.tax.rate)}%{p.tax.inclusive ? " (included)" : ""}</span><span className="tabular-nums">{usd(totals.taxTotal)}</span></div>
+            <div className="flex justify-between text-muted-foreground"><span>{p.tax.inclusive ? tc("taxIncluded", { rate: Number(p.tax.rate) }) : tc("tax", { rate: Number(p.tax.rate) })}</span><span className="tabular-nums">{usd(totals.taxTotal)}</span></div>
           )}
           <div className="flex items-baseline justify-between pt-1 text-lg font-semibold">
-            <span>Total</span>
+            <span>{tc("total")}</span>
             <span className="text-right tabular-nums" data-testid="cart-total">{usd(totals.total)}<span className="block text-sm font-normal text-muted-foreground" data-testid="cart-total-khr">{khr(totals.total)}</span></span>
           </div>
           <div className={cn("mt-2 grid gap-2", p.kitchenEnabled ? "grid-cols-2" : "grid-cols-1")}>
-            <Button variant="outline" className="h-12 bg-card" disabled={!cart.lines.length || pending || !p.canHold} onClick={() => save("hold")}><Pause /> Hold</Button>
-            {p.kitchenEnabled && <Button variant="outline" className="h-12 bg-card" disabled={!cart.lines.length || pending} onClick={() => save("send")}><Send /> Kitchen</Button>}
+            <Button variant="outline" className="h-12 bg-card" disabled={!cart.lines.length || pending || !p.canHold} onClick={() => save("hold")}><Pause /> {tc("hold")}</Button>
+            {p.kitchenEnabled && <Button variant="outline" className="h-12 bg-card" disabled={!cart.lines.length || pending} onClick={() => save("send")}><Send /> {tc("kitchen")}</Button>}
           </div>
           <Button className="h-16 text-lg font-semibold shadow-sm [&_svg:not([class*='size-'])]:size-5" disabled={!cart.lines.length || pending} onClick={() => setPaying(true)}>
             <Wallet /> {tc("pay", { amount: usd(totals.total) })}
           </Button>
-          {unsaved && cart.orderId && <p className="text-xs text-amber-600">Unsaved changes — {p.kitchenEnabled ? "Hold, Kitchen or Pay" : "Hold or Pay"} saves them.</p>}
-          {cart.orderId && <button type="button" className="mt-1 flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive" onClick={() => setVoiding(true)}><Ban className="size-3" /> Void order</button>}
+          {unsaved && cart.orderId && <p className="text-xs text-amber-600">{p.kitchenEnabled ? tc("unsavedKitchen") : tc("unsaved")}</p>}
+          {cart.orderId && <button type="button" className="mt-1 flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive" onClick={() => setVoiding(true)}><Ban className="size-3" /> {tc("void")}</button>}
         </div>
       </aside>
 
@@ -376,7 +378,7 @@ export function PosScreen(p: Props) {
       )}
       {discountFor && (
         <DiscountDialog
-          title={discountFor === "order" ? "Order discount" : `Discount: ${discountTarget?.productName ?? ""}`}
+          title={discountFor === "order" ? tc("orderDiscount") : tc("lineDiscount", { name: discountTarget?.productName ?? "" })}
           base={discountFor === "order" ? totals.subtotal : totals.lines[lineIndex]?.gross ?? "0"}
           current={discountFor === "order" ? cart.orderDiscount : discountTarget?.discount ?? null}
           reasons={p.reasons} limit={p.discountLimit}
@@ -388,8 +390,8 @@ export function PosScreen(p: Props) {
         open={pinFor !== null}
         onOpenChange={(o) => !o && setPinFor(null)}
         permission="pos.discount.override"
-        title="Approve discount"
-        description="This discount is above the cashier's limit."
+        title={tc("approveDiscount")}
+        description={tc("approveDiscountHint")}
         onConfirm={async (approval) => (await save(pinFor ?? "save", approval)) ?? { ok: true, data: null }}
       />
       {showHeld && <OrdersDialog currentId={cart.orderId} onClose={() => setShowHeld(false)} onPick={pick} />}

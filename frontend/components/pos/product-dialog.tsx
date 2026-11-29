@@ -1,6 +1,7 @@
 "use client";
 
 import { Minus, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/frontend/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/frontend/components/ui/dialog";
@@ -22,6 +23,7 @@ export function ProductDialog({
   product: Product; groups: Group[]; onClose: () => void;
   onAdd: (v: { variantId: string; variantName: string; unitPrice: string; qty: number; modifiers: CartModifier[]; note: string }) => void;
 }) {
+  const t = useTranslations("Pos.product");
   const available = product.variants.filter((v) => v.isAvailable);
   const [variantId, setVariantId] = useState((available.find((v) => v.isDefault) ?? available[0])?.id ?? "");
   const [picked, setPicked] = useState<string[]>([]);
@@ -52,7 +54,7 @@ export function ProductDialog({
             <div className="flex flex-wrap gap-2">
               {product.variants.map((v) => (
                 <Button key={v.id} type="button" variant={v.id === variantId ? "default" : "outline"} className="h-12 min-w-24" disabled={!v.isAvailable} onClick={() => setVariantId(v.id)}>
-                  {v.name} · {usd(v.price)}{!v.isAvailable && " (sold out)"}
+                  {v.name} · {usd(v.price)}{!v.isAvailable && ` (${t("soldOut")})`}
                 </Button>
               ))}
             </div>
@@ -64,7 +66,7 @@ export function ProductDialog({
                 <div className="flex items-baseline justify-between text-sm">
                   <span className="font-medium">{g.name}</span>
                   <span className={cn("text-muted-foreground", g.minSelect > count && "text-amber-600")}>
-                    {g.minSelect >= 1 ? `Required · choose ${g.minSelect === g.maxSelect ? g.minSelect : `${g.minSelect}–${g.maxSelect}`}` : `Optional · up to ${g.maxSelect}`}
+                    {g.minSelect >= 1 ? t("required", { count: g.minSelect === g.maxSelect ? String(g.minSelect) : `${g.minSelect}–${g.maxSelect}` }) : t("optional", { max: g.maxSelect })}
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -78,17 +80,17 @@ export function ProductDialog({
             );
           })}
           <div className="flex items-center gap-3">
-            <Button type="button" variant="outline" size="icon" className="size-11" aria-label="Decrease quantity" onClick={() => setQty((q) => Math.max(1, q - 1))}><Minus /></Button>
-            <span className="w-8 text-center text-lg tabular-nums" aria-label="Quantity">{qty}</span>
-            <Button type="button" variant="outline" size="icon" className="size-11" aria-label="Increase quantity" onClick={() => setQty((q) => Math.min(999, q + 1))}><Plus /></Button>
-            <Input className="h-11" placeholder="Note (e.g. less ice)" value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} />
+            <Button type="button" variant="outline" size="icon" className="size-11" aria-label={t("decrease")} onClick={() => setQty((q) => Math.max(1, q - 1))}><Minus /></Button>
+            <span className="w-8 text-center text-lg tabular-nums" aria-label={t("quantity")}>{qty}</span>
+            <Button type="button" variant="outline" size="icon" className="size-11" aria-label={t("increase")} onClick={() => setQty((q) => Math.min(999, q + 1))}><Plus /></Button>
+            <Input className="h-11" placeholder={t("notePlaceholder")} value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} />
           </div>
         </div>
         <DialogFooter className="items-center gap-2">
           {problems[0] && <span className="mr-auto text-sm text-amber-600">{problems[0]}</span>}
           <Button size="lg" className="h-12" disabled={!variant || problems.length > 0}
             onClick={() => onAdd({ variantId, variantName: variant!.name, unitPrice: variant!.price, qty, modifiers: chosen, note: note.trim() })}>
-            Add · {usd(each.times(qty).toString())}
+            {t("add", { amount: usd(each.times(qty).toString()) })}
           </Button>
         </DialogFooter>
       </DialogContent>

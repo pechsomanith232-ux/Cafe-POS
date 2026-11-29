@@ -1,8 +1,12 @@
 import { Suspense } from "react";
 import type { Locale } from "next-intl";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 
-export const metadata = { title: "Receipt · Café POS" };
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale: locale as Locale, namespace: "Metadata" });
+  return { title: t("receipt") };
+}
 
 // 80 mm thermal paper (plan §6). Screen view is a narrow preview of the same layout.
 export default async function ReceiptLayout({ params, children }: LayoutProps<"/[locale]/receipt">) {

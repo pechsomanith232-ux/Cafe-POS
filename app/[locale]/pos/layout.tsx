@@ -1,9 +1,13 @@
 import { Suspense } from "react";
 import { Skeleton } from "@/frontend/components/ui/skeleton";
 import type { Locale } from "next-intl";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 
-export const metadata = { title: "POS · Café POS" };
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale: locale as Locale, namespace: "Metadata" });
+  return { title: t("pos") };
+}
 
 // Full-screen POS (no sidebar). The page reads the session, so it streams in behind Suspense.
 export default async function PosLayout({ params, children }: LayoutProps<"/[locale]/pos">) {
