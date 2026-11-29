@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { branches } from "@/backend/db/schema";
+import { branches, user } from "@/backend/db/schema";
 import { readBranchSettings } from "@/lib/branch-settings";
 import { getContext } from "@/backend/context";
 import { visibleNav } from "@/lib/nav";
@@ -9,10 +9,16 @@ import { SidebarNav, type SidebarData } from "./sidebar-nav";
 export async function AppSidebar({ variant = "desktop" }: { variant?: "desktop" | "mobile" }) {
   const ctx = await getContext();
   const active = ctx.access.get(ctx.branchId)!;
-  const [branch] = await ctx.db.select({ settings: branches.settings }).from(branches).where(eq(branches.id, ctx.branchId));
+  const [[branch], [me]] = await Promise.all([
+    ctx.db.select({ settings: branches.settings }).from(branches).where(eq(branches.id, ctx.branchId)),
+    ctx.db.select({ email: user.email, createdAt: user.createdAt }).from(user).where(eq(user.id, ctx.userId)),
+  ]);
   const data: SidebarData = {
     userName: ctx.userName,
     roleName: active.roleName,
+    email: me?.email ?? "",
+    memberSince: me?.createdAt.toISOString() ?? null,
+    branchName: active.branchName,
     branchId: ctx.branchId,
     branches: [...ctx.access.values()].map((b) => ({ id: b.branchId, code: b.branchCode, name: b.branchName })),
     groups: visibleNav(ctx, { kitchenEnabled: readBranchSettings(branch?.settings).kitchenEnabled }),

@@ -84,7 +84,9 @@ export async function updateUserName(ctx: AppContext, userId: string, name: stri
   if (!clean) throw new ValidationError("Name is required");
   if (clean.length > 100) throw new ValidationError("Name is too long (max 100 characters)");
   await inTransaction(ctx, async (tx, ctx) => {
-    await assertCanManageUser(tx, ctx, userId);
+    // Anyone may rename themselves (My Profile); renaming others needs users.manage.
+    if (userId === ctx.userId) await assertSameOrg(tx, ctx, userId);
+    else await assertCanManageUser(tx, ctx, userId);
     const [before] = await tx.select({ name: user.name }).from(user).where(eq(user.id, userId));
     await tx.update(user).set({ name: clean }).where(eq(user.id, userId));
     await tx.update(profiles).set({ fullName: clean }).where(eq(profiles.userId, userId));

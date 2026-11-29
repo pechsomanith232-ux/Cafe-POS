@@ -6,7 +6,7 @@ import { z } from "zod";
 import { toActionResult } from "@/lib/action-result";
 import { BRANCH_COOKIE, getContext } from "@/backend/context";
 import { assertBranchAccess } from "@/backend/permissions";
-import { setUserPin } from "@/backend/services/users";
+import { setUserPin, updateUserName } from "@/backend/services/users";
 
 /** Branch switcher: remember the active branch (validated against the user's branches). */
 export async function switchBranch(branchId: string) {
@@ -30,5 +30,14 @@ export async function setMyPin(pin: string) {
   return toActionResult(async () => {
     const ctx = await getContext();
     await setUserPin(ctx, ctx.userId, pin);
+  });
+}
+
+/** Change your own display name (My Profile). */
+export async function updateMyName(name: string) {
+  return toActionResult(async () => {
+    const ctx = await getContext();
+    await updateUserName(ctx, ctx.userId, name);
+    revalidatePath("/", "layout");
   });
 }

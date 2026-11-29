@@ -34,18 +34,21 @@ import { Link } from "@/i18n/navigation";
 import { usePathname } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { useState, useSyncExternalStore } from "react";
-import { LanguageSwitcher } from "@/frontend/components/shared/language-switcher";
-import { SignOutButton } from "@/frontend/components/shared/sign-out-button";
 import { Button } from "@/frontend/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/frontend/components/ui/sheet";
 import type { NavGroup, NavIcon } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 import { LowStockBadge } from "@/frontend/components/inventory/low-stock-badge";
 import { BranchSwitcher } from "./branch-switcher";
+import { ProfileDialog } from "./profile-dialog";
 
 export type SidebarData = {
   userName: string;
   roleName: string;
+  email: string;
+  /** ISO date the account was created. */
+  memberSince: string | null;
+  branchName: string;
   branchId: string;
   branches: { id: string; code: string; name: string }[];
   groups: NavGroup[];
@@ -162,16 +165,7 @@ function NavContent({ data, onNavigate, collapsible = false }: { data: SidebarDa
         })}
       </nav>
       <div className={cn("border-t pt-3", c && "w-full")}>
-        {!c && (
-          <>
-            <div className="px-2 text-sm font-medium">{data.userName}</div>
-            <div className="px-2 pb-2 text-xs text-muted-foreground">{data.roleName}</div>
-            <div className="flex flex-wrap items-center gap-1">
-              <SignOutButton variant="ghost" />
-              <LanguageSwitcher />
-            </div>
-          </>
-        )}
+        <ProfileDialog data={data} compact={c} />
         {collapsible && (
           <Button variant="ghost" size="sm" onClick={toggle} aria-expanded={!c}
             aria-label={c ? t("expand") : t("collapse")} title={c ? t("expand") : undefined}

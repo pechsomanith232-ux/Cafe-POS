@@ -68,6 +68,17 @@ describe("review #1: users.manage can't take over a more powerful account", () =
       await expect(removeBranchRole(mgrCtx, { userId: w.users.cashier, branchId: w.b1.id })).rejects.toThrow(ForbiddenError);
     });
   });
+
+  it("lets anyone rename themselves (My profile) but not someone else", async () => {
+    await withRollback(async (tx) => {
+      const w = await createWorld(tx);
+      const cashierCtx = await w.ctxFor(w.users.cashier); // Cashier: no users.manage
+      await updateUserName(cashierCtx, w.users.cashier, "  Dara  ");
+      const [u] = await tx.select().from(user).where(eq(user.id, w.users.cashier));
+      expect(u.name).toBe("Dara");
+      await expect(updateUserName(cashierCtx, w.users.manager, "Pwned")).rejects.toThrow(ForbiddenError);
+    });
+  });
 });
 
 describe("review #3: roles.manage can't escalate", () => {
