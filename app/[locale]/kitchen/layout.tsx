@@ -1,8 +1,12 @@
 import { Suspense } from "react";
 import type { Locale } from "next-intl";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 
-export const metadata = { title: "Kitchen · Café POS" };
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale: locale as Locale, namespace: "Metadata" });
+  return { title: t("kitchen") };
+}
 
 export default async function KitchenLayout({ params, children }: LayoutProps<"/[locale]/kitchen">) {
   const { locale } = await params;

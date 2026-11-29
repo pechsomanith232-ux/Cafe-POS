@@ -12,7 +12,7 @@ import { currentRate, getOpenShift, getPosMenu, listCurrencies, listDiningTables
 import { listPaymentMethods } from "@/backend/queries/purchasing";
 import { getStorage } from "@/backend/storage";
 import type { Locale } from "next-intl";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 
 const METHOD_ORDER = ["cash", "khqr", "card", "bank_transfer", "other", "account"];
 
@@ -24,7 +24,8 @@ export default async function PosPage({ params, searchParams }: PageProps<"/[loc
   const registers = await listRegisters(ctx, ctx.branchId);
   const [branch] = await ctx.db.select().from(branches).where(eq(branches.id, ctx.branchId));
   if (!registers.length) {
-    return <div className="p-8 text-sm">This branch has no register. <Button asChild variant="link"><Link href="/dashboard">Back</Link></Button></div>;
+    const t = await getTranslations("Pos.page");
+    return <div className="p-8 text-sm">{t("noRegister")} <Button asChild variant="link"><Link href="/dashboard">{t("back")}</Link></Button></div>;
   }
   const wanted = (await searchParams).register;
   const register = registers.find((r) => r.id === wanted) ?? registers[0];

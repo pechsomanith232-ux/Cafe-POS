@@ -4,6 +4,8 @@ import { OWNER } from "./fixtures";
 
 // Fills the login form by field id, so it works in either language.
 async function signIn(page: Page) {
+  // The form only signs in once its JavaScript has loaded (a cold dev compile can take a while).
+  await page.waitForLoadState("networkidle");
   await page.locator("#email").fill(OWNER.email);
   await page.locator("#password").fill(OWNER.password);
   await page.locator('button[type="submit"]').click();
@@ -62,4 +64,14 @@ test("unknown locale and path are 404", async ({ page }) => {
   await signedInAt(page, "/en/dashboard");
   expect((await page.goto("/fr/pos"))?.status()).toBe(404);
   expect((await page.goto("/en/nope"))?.status()).toBe(404);
+});
+
+test("the POS opens in Khmer", async ({ page }) => {
+  await page.goto("/km/pos");
+  await page.waitForLoadState("networkidle");
+  await expect(page).toHaveURL(/\/km\/login/);
+  await signIn(page);
+  await expect(page).toHaveURL(/\/km\/pos/);
+  await expect(page.getByRole("button", { name: km.Pos.shift.open })).toBeVisible();
+  await expect(page.getByLabel(km.Pos.shift.floatAria.replace("{currency}", "USD"))).toBeVisible();
 });

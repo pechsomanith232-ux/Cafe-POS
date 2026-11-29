@@ -3,6 +3,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Volume2, VolumeX } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { setKitchenStatusAction } from "@/app/[locale]/kitchen/actions";
@@ -15,10 +16,10 @@ import { cn } from "@/lib/utils";
 
 type Station = "all" | "bar" | "kitchen";
 type Ticket = Omit<KitchenTicket, "sentAt" | "lines"> & { sentAt: string; lines: (Omit<KitchenTicket["lines"][number], "sentAt"> & { sentAt: string })[] };
-const NEXT: Record<string, { to: string; label: string }> = {
-  pending: { to: "preparing", label: "Start" },
-  preparing: { to: "ready", label: "Ready" },
-  ready: { to: "served", label: "Served" },
+const NEXT: Record<string, { to: string; label: "start" | "ready" | "served" }> = {
+  pending: { to: "preparing", label: "start" },
+  preparing: { to: "ready", label: "ready" },
+  ready: { to: "served", label: "served" },
 };
 
 
@@ -41,6 +42,7 @@ function beep() {
 }
 
 export function KitchenBoard({ branchId, branchName }: { branchId: string; branchName: string }) {
+  const tr = useTranslations("Kitchen");
   const qc = useQueryClient();
   const [station, setStation] = useState<Station>("all");
   const [sound, setSound] = useState(true);
@@ -51,7 +53,7 @@ export function KitchenBoard({ branchId, branchName }: { branchId: string; branc
     queryKey: key,
     queryFn: async () => {
       const r = await fetch(`/api/kitchen?branch=${branchId}${station === "all" ? "" : `&station=${station}`}`, { cache: "no-store" });
-      if (!r.ok) throw new Error((await r.json().catch(() => null))?.error ?? "Couldn't load the kitchen queue.");
+      if (!r.ok) throw new Error((await r.json().catch(() => null))?.error ?? tr("loadError"));
       return (await r.json()) as { tickets: Ticket[]; now: string };
     },
     refetchInterval: 3000,
@@ -79,15 +81,15 @@ export function KitchenBoard({ branchId, branchName }: { branchId: string; branc
   return (
     <div className="min-h-screen bg-muted/30">
       <header className="flex items-center gap-3 border-b bg-background px-4 py-2">
-        <Button asChild variant="ghost" size="icon" aria-label="Back to POS"><Link href="/pos"><ArrowLeft /></Link></Button>
-        <span className="font-semibold">Kitchen · {branchName}</span>
+        <Button asChild variant="ghost" size="icon" aria-label={tr("back")}><Link href="/pos"><ArrowLeft /></Link></Button>
+        <span className="font-semibold">{tr("title", { branch: branchName })}</span>
         <TogglePills className="ms-4 gap-1" size="sm" value={station} onValueChange={setStation}
-          options={[{ value: "all", label: "All" }, { value: "bar", label: "Bar" }, { value: "kitchen", label: "Kitchen" }]} />
-        <Button variant="ghost" size="icon" className="ml-auto" aria-label={sound ? "Mute" : "Unmute"} onClick={() => setSound(!sound)}>{sound ? <Volume2 /> : <VolumeX />}</Button>
+          options={[{ value: "all", label: tr("all") }, { value: "bar", label: tr("bar") }, { value: "kitchen", label: tr("kitchen") }]} />
+        <Button variant="ghost" size="icon" className="ml-auto" aria-label={sound ? tr("mute") : tr("unmute")} onClick={() => setSound(!sound)}>{sound ? <Volume2 /> : <VolumeX />}</Button>
       </header>
       {error && <p className="p-4 text-sm text-destructive">{(error as Error).message}</p>}
       <main className="grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-3 p-3">
-        {data?.tickets.length === 0 && <p className="col-span-full p-10 text-center text-muted-foreground">Nothing to make right now.</p>}
+        {data?.tickets.length === 0 && <p className="col-span-full p-10 text-center text-muted-foreground">{tr("empty")}</p>}
         {data?.tickets.map((t) => {
           const tone = elapsedTone(now - new Date(t.sentAt).getTime());
           const mins = Math.max(0, Math.floor((now - new Date(t.sentAt).getTime()) / 60_000));
@@ -95,8 +97,8 @@ export function KitchenBoard({ branchId, branchName }: { branchId: string; branc
             <article key={t.orderId} data-testid="kitchen-ticket" className={cn("flex flex-col rounded-lg border-2 bg-background", tone === "green" && "border-emerald-500", tone === "amber" && "border-amber-500", tone === "red" && "border-red-600")}>
               <div className={cn("flex items-center justify-between px-3 py-2 text-sm font-semibold", tone === "green" && "bg-emerald-50", tone === "amber" && "bg-amber-50", tone === "red" && "bg-red-50")}>
                 <span className="text-lg">#{t.queueNo}</span>
-                <span>{t.orderType === "dine_in" ? `Dine-in${t.tableName ? ` · ${t.tableName}` : ""}` : "Takeaway"}</span>
-                <span className="tabular-nums">{mins} min</span>
+                <span>{t.orderType === "dine_in" ? `${tr("dineIn")}${t.tableName ? ` · ${t.tableName}` : ""}` : tr("takeaway")}</span>
+                <span className="tabular-nums">{tr("minutes", { mins })}</span>
               </div>
               <ul className="divide-y">
                 {t.lines.map((l) => (
@@ -105,9 +107,9 @@ export function KitchenBoard({ branchId, branchName }: { branchId: string; branc
                       <div className="font-medium">{l.qty} × {l.productName}{l.variantName !== l.productName && ` · ${l.variantName}`}</div>
                       {l.modifiers.length > 0 && <div className="text-sm text-muted-foreground">{l.modifiers.join(", ")}</div>}
                       {l.note && <div className="text-sm italic">“{l.note}”</div>}
-                      <Badge variant="outline" className="mt-1 capitalize">{l.status}</Badge>
+                      <Badge variant="outline" className="mt-1">{({ pending: tr("statusPending"), preparing: tr("statusPreparing"), ready: tr("statusReady"), served: tr("statusServed") } as Record<string, string>)[l.status] ?? l.status}</Badge>
                     </div>
-                    {NEXT[l.status] && <Button size="sm" className="h-10" onClick={() => move(l.id, NEXT[l.status].to)}>{NEXT[l.status].label}</Button>}
+                    {NEXT[l.status] && <Button size="sm" className="h-10" onClick={() => move(l.id, NEXT[l.status].to)}>{tr(NEXT[l.status].label)}</Button>}
                   </li>
                 ))}
               </ul>
