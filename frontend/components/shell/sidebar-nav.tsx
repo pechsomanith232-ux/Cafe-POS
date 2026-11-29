@@ -2,6 +2,7 @@
 
 import {
   BarChart3,
+  ChevronDown,
   ChevronsLeft,
   ChevronsRight,
   Repeat,
@@ -87,6 +88,10 @@ const subscribeCollapsed = (onChange: () => void) => {
   return () => { window.removeEventListener("storage", onChange); window.removeEventListener(COLLAPSED_EVENT, onChange); };
 };
 
+const CLOSED_GROUPS_KEY = "sidebar-closed-groups";
+// Comma-separated keys of the groups the user folded; a string snapshot keeps useSyncExternalStore stable.
+const readClosedGroups = () => { try { return localStorage.getItem(CLOSED_GROUPS_KEY) ?? ""; } catch { return ""; } };
+
 function NavContent({ data, onNavigate, collapsible = false }: { data: SidebarData; onNavigate?: () => void; collapsible?: boolean }) {
   const pathname = usePathname();
   const t = useTranslations("Nav");
@@ -96,6 +101,14 @@ function NavContent({ data, onNavigate, collapsible = false }: { data: SidebarDa
     window.dispatchEvent(new Event(COLLAPSED_EVENT));
   };
   const c = collapsible && collapsed;
+  const closedRaw = useSyncExternalStore(subscribeCollapsed, readClosedGroups, () => "");
+  const closed = new Set(closedRaw.split(",").filter(Boolean));
+  const toggleGroup = (key: string) => {
+    const next = new Set(closed);
+    if (next.has(key)) next.delete(key); else next.add(key);
+    try { localStorage.setItem(CLOSED_GROUPS_KEY, [...next].join(",")); } catch {}
+    window.dispatchEvent(new Event(COLLAPSED_EVENT));
+  };
   return (
     <div className={cn("flex h-full flex-col gap-4 p-3", c && "items-center px-2")} data-sidebar-collapsed={c ? "" : undefined}>
       <div className={cn("flex items-center gap-2 pt-1 font-semibold", !c && "px-2")}>
@@ -106,10 +119,20 @@ function NavContent({ data, onNavigate, collapsible = false }: { data: SidebarDa
       </div>
       {!c && <BranchSwitcher branchId={data.branchId} branches={data.branches} />}
       <nav className={cn("flex-1 overflow-y-auto", c ? "w-full space-y-3" : "space-y-5")}>
-        {data.groups.map((group) => (
+        {data.groups.map((group) => {
+          // In icon mode every group stays open: there is no header to unfold it from.
+          const open = c || !closed.has(group.key);
+          const listId = `nav-group-${group.key}`;
+          return (
           <div key={group.key}>
-            {c ? <div className="mx-auto mb-1.5 h-px w-6 bg-border" aria-hidden /> : <div className="px-2 pb-1.5 text-xs font-medium tracking-wide text-muted-foreground uppercase">{t(`groups.${group.key}`)}</div>}
-            <div className="grid gap-0.5">
+            {c ? <div className="mx-auto mb-1.5 h-px w-6 bg-border" aria-hidden /> : (
+              <button type="button" onClick={() => toggleGroup(group.key)} aria-expanded={open} aria-controls={listId}
+                className="flex w-full items-center justify-between rounded-md px-2 pb-1.5 text-xs font-medium tracking-wide text-muted-foreground uppercase transition-colors hover:text-sidebar-foreground">
+                {t(`groups.${group.key}`)}
+                <ChevronDown className={cn("size-3.5 transition-transform", !open && "-rotate-90")} />
+              </button>
+            )}
+            {open && <div id={listId} className={cn("grid gap-0.5", !c && "ml-2 border-l pl-2")}>
             {group.items.map((item) => {
               const Icon = ICONS[item.icon];
               const path = item.href.split("?")[0];
@@ -133,9 +156,10 @@ function NavContent({ data, onNavigate, collapsible = false }: { data: SidebarDa
                 </Link>
               );
             })}
-            </div>
+            </div>}
           </div>
-        ))}
+          );
+        })}
       </nav>
       <div className={cn("border-t pt-3", c && "w-full")}>
         {!c && (
