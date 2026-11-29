@@ -1,16 +1,16 @@
 import fc from "fast-check";
 import { eq } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
-import { auditLog, branches, orders, registers } from "@/db/schema";
+import { auditLog, branches, orders, registers } from "@/backend/db/schema";
 import { computeOrder } from "@/lib/domain/pricing";
 import { ApprovalRequiredError, ConflictError, PinError, ValidationError } from "@/lib/errors";
-import { ForbiddenError } from "@/lib/permissions";
-import { currentRate, getOpenShift, getOrder, getPosMenu, listHeldOrders, listKitchenTickets } from "@/lib/queries/pos";
-import { saveModifierGroup, saveProduct, setBranchVariantPrice } from "@/lib/services/menu";
-import { holdOrder, resumeOrder, saveOrder, sendToKitchen, setKitchenStatus, type SaveOrderInput } from "@/lib/services/orders";
-import { saveDiningTable, setExchangeRate } from "@/lib/services/pos-settings";
-import { closeShift, openShift } from "@/lib/services/shifts";
-import { setUserPin } from "@/lib/services/users";
+import { ForbiddenError } from "@/backend/permissions";
+import { currentRate, getOpenShift, getOrder, getPosMenu, listHeldOrders, listKitchenTickets } from "@/backend/queries/pos";
+import { saveModifierGroup, saveProduct, setBranchVariantPrice } from "@/backend/services/menu";
+import { holdOrder, resumeOrder, saveOrder, sendToKitchen, setKitchenStatus, type SaveOrderInput } from "@/backend/services/orders";
+import { saveDiningTable, setExchangeRate } from "@/backend/services/pos-settings";
+import { closeShift, openShift } from "@/backend/services/shifts";
+import { setUserPin } from "@/backend/services/users";
 import { closeTestDb, withRollback, type TestTx } from "./helpers/db";
 import { createWorld } from "./helpers/fixtures";
 
@@ -96,8 +96,8 @@ describe("shifts", () => {
   it("refuses shifts for cashiers without shift.open, at other branches, or with another branch's register", async () => {
     await withRollback(async (tx) => {
       const w = await setup(tx);
-      const { createRole } = await import("@/lib/services/roles");
-      const { assignBranchRole } = await import("@/lib/services/users");
+      const { createRole } = await import("@/backend/services/roles");
+      const { assignBranchRole } = await import("@/backend/services/users");
       const noShift = await createRole(w.owner, { name: "Seller", permissions: [{ key: "pos.sell" }] });
       await assignBranchRole(w.owner, { userId: w.users.cashier, branchId: w.b1.id, roleId: noShift.id });
       const seller = await w.ctxFor(w.users.cashier);
@@ -154,7 +154,7 @@ describe("saveOrder", () => {
     await withRollback(async (tx) => {
       const w = await setup(tx);
       const t1 = await saveDiningTable(w.owner, null, { branchId: w.b1.id, name: "T1", area: "Inside", seats: 4 });
-      const { diningTables } = await import("@/db/schema");
+      const { diningTables } = await import("@/backend/db/schema");
       const [t9] = await tx.insert(diningTables).values({ branchId: w.b2.id, name: "T9" }).returning();
       const line = [{ variantId: w.v("Croissant", "Each"), qty: 1, modifierIds: [], discount: null }];
       const o = await saveOrder(w.owner, w.base(line, { orderType: "dine_in", tableId: t1.id }));
@@ -193,8 +193,8 @@ describe("discounts (plan §4.5)", () => {
   it("a role without pos.discount.apply needs approval for any discount", async () => {
     await withRollback(async (tx) => {
       const w = await setup(tx);
-      const { createRole } = await import("@/lib/services/roles");
-      const { assignBranchRole } = await import("@/lib/services/users");
+      const { createRole } = await import("@/backend/services/roles");
+      const { assignBranchRole } = await import("@/backend/services/users");
       const seller = await createRole(w.owner, { name: "Seller", permissions: [{ key: "pos.sell" }] });
       await assignBranchRole(w.owner, { userId: w.users.cashier, branchId: w.b1.id, roleId: seller.id });
       const ctx = await w.ctxFor(w.users.cashier);
@@ -211,8 +211,8 @@ describe("hold / resume / held bills", () => {
       expect((await getOrder(w.owner, o.id)).status).toBe("held");
       expect((await listHeldOrders(w.owner, w.b1.id)).map((h) => [h.id, h.total])).toEqual([[o.id, "2.2500"]]);
       await expect(saveOrder(w.owner, { ...w.base([{ variantId: w.v("Croissant", "Each"), qty: 2, modifierIds: [], discount: null }]), id: o.id })).rejects.toThrow(/held/);
-      const { createRole } = await import("@/lib/services/roles");
-      const { assignBranchRole } = await import("@/lib/services/users");
+      const { createRole } = await import("@/backend/services/roles");
+      const { assignBranchRole } = await import("@/backend/services/users");
       const seller = await createRole(w.owner, { name: "Seller", permissions: [{ key: "pos.sell" }] });
       await assignBranchRole(w.owner, { userId: w.users.cashier, branchId: w.b1.id, roleId: seller.id });
       const ctx = await w.ctxFor(w.users.cashier);
@@ -275,8 +275,8 @@ describe("permissions and branches", () => {
   it("refuses selling without pos.sell, at another branch, or on another branch's register", async () => {
     await withRollback(async (tx) => {
       const w = await setup(tx);
-      const { createRole } = await import("@/lib/services/roles");
-      const { assignBranchRole } = await import("@/lib/services/users");
+      const { createRole } = await import("@/backend/services/roles");
+      const { assignBranchRole } = await import("@/backend/services/users");
       const stock = await createRole(w.owner, { name: "Stock only", permissions: [{ key: "inventory.view" }, { key: "menu.view" }] });
       await assignBranchRole(w.owner, { userId: w.users.cashier, branchId: w.b1.id, roleId: stock.id });
       const line = [{ variantId: w.v("Croissant", "Each"), qty: 1, modifierIds: [], discount: null }];
@@ -368,7 +368,7 @@ describe("review fixes", () => {
   it("#4 open (not held) orders can be listed and reopened", async () => {
     await withRollback(async (tx) => {
       const w = await setup(tx);
-      const { listOpenOrders } = await import("@/lib/queries/pos");
+      const { listOpenOrders } = await import("@/backend/queries/pos");
       const a = await saveOrder(w.owner, w.base([croissants(w, 1)], { then: "send" }));
       const b = await saveOrder(w.owner, w.base([croissants(w, 2)], { then: "hold" }));
       expect((await listOpenOrders(w.owner, w.b1.id)).map((r) => [r.id, r.status])).toEqual([[a.id, "open"], [b.id, "held"]]);

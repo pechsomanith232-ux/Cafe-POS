@@ -1,10 +1,10 @@
 import { eq } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
-import { auditLog, branches, profiles } from "@/db/schema";
-import { NoBranchAccessError, UnauthorizedError } from "@/lib/context-builder";
-import { ForbiddenError, branchScope, hasPermission } from "@/lib/permissions";
-import { writeAudit } from "@/lib/services/audit";
-import { insertAuthUser } from "@/lib/auth-users";
+import { auditLog, branches, profiles } from "@/backend/db/schema";
+import { NoBranchAccessError, UnauthorizedError } from "@/backend/context-builder";
+import { ForbiddenError, branchScope, hasPermission } from "@/backend/permissions";
+import { writeAudit } from "@/backend/services/audit";
+import { insertAuthUser } from "@/backend/auth-users";
 import { closeTestDb, withRollback } from "./helpers/db";
 import { createWorld } from "./helpers/fixtures";
 

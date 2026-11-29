@@ -1,8 +1,8 @@
-import { AccessDenied } from "@/components/shared/access-denied";
-import { PageHeader } from "@/components/shared/page-header";
-import { getContext } from "@/lib/context";
-import { hasPermission } from "@/lib/permissions";
-import { listCustomers } from "@/lib/queries/customers";
+import { AccessDenied } from "@/frontend/components/shared/access-denied";
+import { PageHeader } from "@/frontend/components/shared/page-header";
+import { getContext } from "@/backend/context";
+import { hasPermission } from "@/backend/permissions";
+import { listCustomers } from "@/backend/queries/customers";
 import { CustomersTable } from "./customers-table";
 import type { Locale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";

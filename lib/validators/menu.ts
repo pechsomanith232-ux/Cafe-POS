@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { KITCHEN_STATIONS } from "@/db/schema/menu";
+import { KITCHEN_STATIONS } from "@/backend/db/schema/menu";
 
 const decimalDp = (label: string, dp: number) =>
   z

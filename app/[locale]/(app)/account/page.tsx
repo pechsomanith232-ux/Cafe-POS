@@ -1,5 +1,5 @@
-import { PageHeader } from "@/components/shared/page-header";
-import { getContext } from "@/lib/context";
+import { PageHeader } from "@/frontend/components/shared/page-header";
+import { getContext } from "@/backend/context";
 import { AccountForms } from "./account-forms";
 import type { Locale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";

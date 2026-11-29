@@ -1,14 +1,14 @@
 import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
-import { AccessDenied } from "@/components/shared/access-denied";
-import { PageHeader } from "@/components/shared/page-header";
-import { BranchPricesCard, ComboCostCard, ProductImageCard } from "@/components/menu/product-extras";
-import { ProductForm } from "@/components/menu/product-form";
-import { getContext } from "@/lib/context";
+import { AccessDenied } from "@/frontend/components/shared/access-denied";
+import { PageHeader } from "@/frontend/components/shared/page-header";
+import { BranchPricesCard, ComboCostCard, ProductImageCard } from "@/frontend/components/menu/product-extras";
+import { ProductForm } from "@/frontend/components/menu/product-form";
+import { getContext } from "@/backend/context";
 import { NotFoundError } from "@/lib/errors";
-import { canManageMenu, canViewMenu } from "@/lib/menu-access";
-import { canSeeCost, getModifierGroup, getProduct, listMenuCategories, listModifierGroups, listRecipeItems, recipeItemIds } from "@/lib/queries/menu";
-import { getStorage } from "@/lib/storage";
+import { canManageMenu, canViewMenu } from "@/backend/menu-access";
+import { canSeeCost, getModifierGroup, getProduct, listMenuCategories, listModifierGroups, listRecipeItems, recipeItemIds } from "@/backend/queries/menu";
+import { getStorage } from "@/backend/storage";
 import type { Locale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 

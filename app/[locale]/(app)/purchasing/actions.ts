@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { toActionResult } from "@/lib/action-result";
-import { getContext } from "@/lib/context";
+import { getContext } from "@/backend/context";
 import {
   allocateSupplierCredit,
   createSupplier,
@@ -11,8 +11,8 @@ import {
   recordSupplierPayment,
   saveAndPostReceipt, saveReceipt,
   updateSupplier,
-} from "@/lib/services/purchasing";
-import { listOpenReceipts } from "@/lib/queries/purchasing";
+} from "@/backend/services/purchasing";
+import { listOpenReceipts } from "@/backend/queries/purchasing";
 import type { PaymentDetails, ReceiptInput, SupplierInput, SupplierPaymentInput, SupplierReturnInput } from "@/lib/validators/purchasing";
 
 // Thin actions (plan §2.2): context → one service → refresh.

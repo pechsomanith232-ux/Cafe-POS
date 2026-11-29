@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 const session = vi.hoisted(() => ({ userId: null as string | null }));
 vi.mock("server-only", () => ({}));
-vi.mock("@/lib/context", () => ({ getSessionUserId: async () => session.userId }));
+vi.mock("@/backend/context", () => ({ getSessionUserId: async () => session.userId }));
 
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
 const KEY = "products/p1/a.png";
@@ -28,7 +28,7 @@ const call = async () => {
 describe("GET /api/uploads/[...key]", () => {
   it("returns 404 without a session and never reads storage", async () => {
     session.userId = null;
-    const storage = (await import("@/lib/storage")).getStorage();
+    const storage = (await import("@/backend/storage")).getStorage();
     const get = vi.spyOn(storage, "get");
     const res = await call();
     expect(res.status).toBe(404);

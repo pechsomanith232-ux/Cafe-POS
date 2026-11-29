@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ORDER_TYPES } from "@/db/schema/pos";
+import { ORDER_TYPES } from "@/backend/db/schema/pos";
 
 const money = (label: string) =>
   z.union([z.string(), z.number()]).transform((v) => String(v).trim())

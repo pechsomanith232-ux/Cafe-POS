@@ -1,15 +1,15 @@
 import { and, eq } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
-import { auditLog, branches, items, orderLines, paymentMethods, refundLines, registers, stockLevels, stockMovements } from "@/db/schema";
+import { auditLog, branches, items, orderLines, paymentMethods, refundLines, registers, stockLevels, stockMovements } from "@/backend/db/schema";
 import { ApprovalRequiredError, PinError, ValidationError } from "@/lib/errors";
-import { ForbiddenError } from "@/lib/permissions";
-import { getOrder, getPosMenu, getShiftReport } from "@/lib/queries/pos";
-import { setOpeningStock } from "@/lib/services/inventory";
-import { saveModifierGroup, saveProduct } from "@/lib/services/menu";
-import { saveOrder, type SaveOrderInput } from "@/lib/services/orders";
-import { addCashMovement, payOrder, refundOrder, saveAndPayOrder, voidOrder } from "@/lib/services/payments";
-import { closeShift, openShift } from "@/lib/services/shifts";
-import { setUserPin } from "@/lib/services/users";
+import { ForbiddenError } from "@/backend/permissions";
+import { getOrder, getPosMenu, getShiftReport } from "@/backend/queries/pos";
+import { setOpeningStock } from "@/backend/services/inventory";
+import { saveModifierGroup, saveProduct } from "@/backend/services/menu";
+import { saveOrder, type SaveOrderInput } from "@/backend/services/orders";
+import { addCashMovement, payOrder, refundOrder, saveAndPayOrder, voidOrder } from "@/backend/services/payments";
+import { closeShift, openShift } from "@/backend/services/shifts";
+import { setUserPin } from "@/backend/services/users";
 import { closeTestDb, withRollback, type TestTx } from "./helpers/db";
 import { createItem, createWorld } from "./helpers/fixtures";
 
@@ -127,7 +127,7 @@ describe("Phase 6 acceptance", () => {
       const o = await w.order([line(w.v("Water", "Bottle"), 3), line(w.v("Latte", "Regular"))]);
       await payOrder(w.owner, o.id, { registerId: w.reg.id, tenders: [w.cash("USD", "10")], changeCurrency: "USD" });
       // A later purchase at a different cost moves the average…
-      const { applyStockMovement } = await import("@/lib/services/stock");
+      const { applyStockMovement } = await import("@/backend/services/stock");
       await applyStockMovement(tx, { branchId: w.b1.id, itemId: w.water.id, type: "purchase", qtyBase: "21", unitCost: "0.50" });
       const det = await getOrder(w.owner, o.id);
       const waterLine = det.lines.find((l) => l.productName === "Water")!;
@@ -188,7 +188,7 @@ describe("payOrder rules", () => {
       const w = await setup(tx);
       const input = { branchId: w.b1.id, registerId: w.reg.id, orderType: "takeaway" as const, orderDiscount: null, lines: [line(w.v("Cookie", "Each"), 2)] };
       await expect(saveAndPayOrder(w.owner, input, { registerId: w.reg.id, tenders: [w.cash("USD", "1")], changeCurrency: "USD" })).rejects.toThrow(ValidationError);
-      const { orders } = await import("@/db/schema");
+      const { orders } = await import("@/backend/db/schema");
       expect(await tx.select().from(orders)).toHaveLength(0);
       const r = await saveAndPayOrder(w.owner, input, { registerId: w.reg.id, tenders: [w.cash("USD", "2")], changeCurrency: "USD" });
       expect((await getOrder(w.owner, r.orderId)).status).toBe("paid");
@@ -200,8 +200,8 @@ describe("payOrder rules", () => {
       const w = await setup(tx);
       const o = await w.order([line(w.v("Cookie", "Each"))]);
       await expect(payOrder(await w.ctxFor(w.users.b2user), o.id, { registerId: w.reg.id, tenders: [w.cash("USD", "1")], changeCurrency: "USD" })).rejects.toThrow(ForbiddenError);
-      const { createRole } = await import("@/lib/services/roles");
-      const { assignBranchRole } = await import("@/lib/services/users");
+      const { createRole } = await import("@/backend/services/roles");
+      const { assignBranchRole } = await import("@/backend/services/users");
       const role = await createRole(w.owner, { name: "Viewer", permissions: [{ key: "menu.view" }] });
       await assignBranchRole(w.owner, { userId: w.users.cashier, branchId: w.b1.id, roleId: role.id });
       await expect(payOrder(await w.ctxFor(w.users.cashier), o.id, { registerId: w.reg.id, tenders: [w.cash("USD", "1")], changeCurrency: "USD" })).rejects.toThrow(ForbiddenError);
@@ -275,7 +275,7 @@ describe("refund screen data", () => {
   it("lists recent paid orders and suggests restock only for resale items", async () => {
     await withRollback(async (tx) => {
       const w = await setup(tx);
-      const { getRefundable, listRecentOrders } = await import("@/lib/queries/pos");
+      const { getRefundable, listRecentOrders } = await import("@/backend/queries/pos");
       const o = await w.order([line(w.v("Water", "Bottle"), 2), line(w.v("Latte", "Regular")), line(w.v("Cookie", "Each"))]);
       await payOrder(w.owner, o.id, { registerId: w.reg.id, tenders: [w.cash("USD", "10")], changeCurrency: "USD" });
       expect((await listRecentOrders(w.owner, w.b1.id)).map((r) => [r.id, r.status])).toEqual([[o.id, "paid"]]);
@@ -290,7 +290,7 @@ describe("Phase 6 review fixes", () => {
   it("#2 paying sends unsent kitchen lines to the kitchen", async () => {
     await withRollback(async (tx) => {
       const w = await setup(tx);
-      const { listKitchenTickets } = await import("@/lib/queries/pos");
+      const { listKitchenTickets } = await import("@/backend/queries/pos");
       const input = { branchId: w.b1.id, registerId: w.reg.id, orderType: "takeaway" as const, orderDiscount: null, lines: [line(w.v("Latte", "Regular")), line(w.v("Water", "Bottle"))] };
       await saveAndPayOrder(w.owner, input, { registerId: w.reg.id, tenders: [w.cash("USD", "5")], changeCurrency: "USD" });
       const t = await listKitchenTickets(w.owner, { branchId: w.b1.id });
@@ -302,7 +302,7 @@ describe("Phase 6 review fixes", () => {
     await withRollback(async (tx) => {
       const w = await setup(tx);
       // Oat milk = +200 oat −200 milk; a recipe with only 150 ml milk → net −50 milk.
-      await saveProduct(w.owner, null, { name: "Small latte", kitchenStation: "bar", deductStock: true, modifierGroupIds: [(await tx.select().from((await import("@/db/schema")).modifierGroups)).find((g) => g.name === "Milk")!.id], variants: [{ name: "Cup", price: "2", deductStock: null, isDefault: true, recipe: [{ itemId: w.beans.id, unitKey: "base", qty: "18" }, { itemId: w.milk.id, unitKey: "base", qty: "150" }] }] });
+      await saveProduct(w.owner, null, { name: "Small latte", kitchenStation: "bar", deductStock: true, modifierGroupIds: [(await tx.select().from((await import("@/backend/db/schema")).modifierGroups)).find((g) => g.name === "Milk")!.id], variants: [{ name: "Cup", price: "2", deductStock: null, isDefault: true, recipe: [{ itemId: w.beans.id, unitKey: "base", qty: "18" }, { itemId: w.milk.id, unitKey: "base", qty: "150" }] }] });
       const menu = await getPosMenu(w.owner);
       const small = menu.products.find((p) => p.name === "Small latte")!.variants[0].id;
       const o = await w.order([line(small, 1, [w.mods["Oat milk"]])]);

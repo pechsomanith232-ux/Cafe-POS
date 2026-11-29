@@ -4,13 +4,13 @@ import { Check, Lock, Pencil, Plus, Trash2 } from "lucide-react";
 import { Fragment, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { createRoleAction, deleteRoleAction, updateRoleAction } from "@/app/[locale]/(app)/settings/actions";
-import { Field } from "@/components/shared/field";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import type { RoleRow } from "@/lib/queries/settings";
+import { Field } from "@/frontend/components/shared/field";
+import { Button } from "@/frontend/components/ui/button";
+import { Checkbox } from "@/frontend/components/ui/checkbox";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/frontend/components/ui/dialog";
+import { Input } from "@/frontend/components/ui/input";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/frontend/components/ui/table";
+import type { RoleRow } from "@/backend/queries/settings";
 
 type CatalogEntry = { key: string; description: string; hasLimit: boolean };
 

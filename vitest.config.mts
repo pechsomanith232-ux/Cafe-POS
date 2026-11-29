@@ -12,7 +12,7 @@ export default defineConfig({
         test: {
           name: "unit",
           environment: "node",
-          include: ["tests/unit/**/*.test.ts", "lib/**/*.test.ts"],
+          include: ["tests/unit/**/*.test.ts", "lib/**/*.test.ts", "backend/**/*.test.ts"],
           // next-intl imports "next/server" without an extension, which Node ESM rejects.
           server: { deps: { inline: [/next-intl/] } },
         },

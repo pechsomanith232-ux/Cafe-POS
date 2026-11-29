@@ -1,6 +1,6 @@
-import { getContext } from "@/lib/context";
-import { hasPermission } from "@/lib/permissions";
-import { lowStock } from "@/lib/queries/inventory";
+import { getContext } from "@/backend/context";
+import { hasPermission } from "@/backend/permissions";
+import { lowStock } from "@/backend/queries/inventory";
 
 // GET /api/inventory/low-stock — sidebar badge, polled every 30 s (plan §1, §4.12).
 export async function GET(): Promise<Response> {

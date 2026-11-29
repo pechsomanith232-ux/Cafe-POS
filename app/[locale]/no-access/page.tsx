@@ -1,5 +1,5 @@
-import { SignOutButton } from "@/components/shared/sign-out-button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { SignOutButton } from "@/frontend/components/shared/sign-out-button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card";
 import type { Locale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 

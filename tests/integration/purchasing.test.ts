@@ -1,10 +1,10 @@
 import { and, eq } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
-import { auditLog, paymentMethods, stockLevels, stockMovements, supplierPayments } from "@/db/schema";
+import { auditLog, paymentMethods, stockLevels, stockMovements, supplierPayments } from "@/backend/db/schema";
 import { ValidationError } from "@/lib/errors";
-import { ForbiddenError } from "@/lib/permissions";
-import { apAging, getReceipt, getSupplier, supplierStatement } from "@/lib/queries/purchasing";
-import { createItem } from "@/lib/services/inventory";
+import { ForbiddenError } from "@/backend/permissions";
+import { apAging, getReceipt, getSupplier, supplierStatement } from "@/backend/queries/purchasing";
+import { createItem } from "@/backend/services/inventory";
 import {
   allocateSupplierCredit,
   createSupplier,
@@ -12,7 +12,7 @@ import {
   postGoodsReceipt,
   recordSupplierPayment,
   saveReceipt,
-} from "@/lib/services/purchasing";
+} from "@/backend/services/purchasing";
 import { closeTestDb, withRollback, type TestTx } from "./helpers/db";
 import { createWorld } from "./helpers/fixtures";
 

@@ -2,13 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { toActionResult } from "@/lib/action-result";
-import { getContext } from "@/lib/context";
+import { getContext } from "@/backend/context";
 import { ValidationError } from "@/lib/errors";
-import { listCustomers } from "@/lib/queries/customers";
-import { getOrder, getRefundable, getShiftReport, listOpenOrders, listRecentOrders } from "@/lib/queries/pos";
-import { addCashMovement, refundOrder, saveAndPayOrder, voidOrder } from "@/lib/services/payments";
-import { resumeOrder, saveOrder } from "@/lib/services/orders";
-import { closeShift, openShift } from "@/lib/services/shifts";
+import { listCustomers } from "@/backend/queries/customers";
+import { getOrder, getRefundable, getShiftReport, listOpenOrders, listRecentOrders } from "@/backend/queries/pos";
+import { addCashMovement, refundOrder, saveAndPayOrder, voidOrder } from "@/backend/services/payments";
+import { resumeOrder, saveOrder } from "@/backend/services/orders";
+import { closeShift, openShift } from "@/backend/services/shifts";
 import type { CashMovementInput, CloseShiftInput, OpenShiftInput, PayOrderInput, RefundOrderInput, SaveOrderInput } from "@/lib/validators/pos";
 
 // POS actions: thin wrappers (plan §2.2). The cart comes back as the server saw it.

@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/frontend/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/frontend/components/ui/dialog";
 
 /** "View" button showing the before/after JSON of an audit entry. */
 export function AuditDetails({ before, after }: { before: unknown; after: unknown }) {

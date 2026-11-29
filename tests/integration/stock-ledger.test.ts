@@ -1,8 +1,8 @@
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
-import { branches, items, organizations, stockLevels, stockMovements } from "@/db/schema";
+import { branches, items, organizations, stockLevels, stockMovements } from "@/backend/db/schema";
 import { ValidationError } from "@/lib/errors";
-import { applyStockMovement } from "@/lib/services/stock";
+import { applyStockMovement } from "@/backend/services/stock";
 import { cleanupCommitted, closeTestDb, testDb, withRollback } from "./helpers/db";
 import { createItem, createWorld } from "./helpers/fixtures";
 

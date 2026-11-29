@@ -1,10 +1,10 @@
 import { hash } from "@node-rs/argon2";
 import { eq, inArray } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
-import { branches, organizations, permissions, pinAttempts, profiles, rolePermissions, roles, user, userBranchRoles } from "@/db/schema";
-import { insertAuthUser } from "@/lib/auth-users";
-import { buildContext } from "@/lib/context-builder";
-import { verifyManagerPin } from "@/lib/services/pin";
+import { branches, organizations, permissions, pinAttempts, profiles, rolePermissions, roles, user, userBranchRoles } from "@/backend/db/schema";
+import { insertAuthUser } from "@/backend/auth-users";
+import { buildContext } from "@/backend/context-builder";
+import { verifyManagerPin } from "@/backend/services/pin";
 import { closeTestDb, testDb } from "./helpers/db";
 
 afterAll(closeTestDb);

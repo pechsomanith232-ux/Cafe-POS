@@ -1,10 +1,10 @@
 import { eq } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
-import { auditLog, pinAttempts, profiles } from "@/db/schema";
+import { auditLog, pinAttempts, profiles } from "@/backend/db/schema";
 import { PinError, ValidationError } from "@/lib/errors";
-import { ForbiddenError } from "@/lib/permissions";
-import { listPinApprovers, verifyManagerPin } from "@/lib/services/pin";
-import { setUserPin } from "@/lib/services/users";
+import { ForbiddenError } from "@/backend/permissions";
+import { listPinApprovers, verifyManagerPin } from "@/backend/services/pin";
+import { setUserPin } from "@/backend/services/users";
 import { closeTestDb, withRollback } from "./helpers/db";
 import { createWorld } from "./helpers/fixtures";
 

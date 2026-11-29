@@ -1,10 +1,10 @@
 import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { branches } from "@/db/schema";
+import { branches } from "@/backend/db/schema";
 import { readBranchSettings } from "@/lib/branch-settings";
-import { getContext } from "@/lib/context";
-import { ForbiddenError } from "@/lib/permissions";
-import { listKitchenTickets } from "@/lib/queries/pos";
+import { getContext } from "@/backend/context";
+import { ForbiddenError } from "@/backend/permissions";
+import { listKitchenTickets } from "@/backend/queries/pos";
 
 // Kitchen queue (plan §6), polled every 3 s by /kitchen. ?branch= defaults to the active branch.
 export async function GET(req: Request) {

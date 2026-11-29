@@ -2,8 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { toActionResult } from "@/lib/action-result";
-import { getContext } from "@/lib/context";
-import { recordCustomerPayment, saveCustomer } from "@/lib/services/customers";
+import { getContext } from "@/backend/context";
+import { recordCustomerPayment, saveCustomer } from "@/backend/services/customers";
 import type { CustomerInput, CustomerPaymentInput } from "@/lib/validators/customers";
 
 export async function saveCustomerAction(id: string | null, input: CustomerInput) {

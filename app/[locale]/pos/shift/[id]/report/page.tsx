@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
-import { AutoPrint } from "@/components/print/auto-print";
-import { getContext } from "@/lib/context";
+import { AutoPrint } from "@/frontend/components/print/auto-print";
+import { getContext } from "@/backend/context";
 import { NotFoundError } from "@/lib/errors";
-import { getShiftReport } from "@/lib/queries/pos";
+import { getShiftReport } from "@/backend/queries/pos";
 import type { Locale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 

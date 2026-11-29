@@ -4,13 +4,13 @@ import { useRouter } from "@/i18n/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { cancelCountAction, postCountAction, saveCountLinesAction } from "@/app/[locale]/(app)/inventory/actions";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Button } from "@/frontend/components/ui/button";
+import { Input } from "@/frontend/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/frontend/components/ui/select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/frontend/components/ui/table";
 import { dec, type Dec } from "@/lib/domain/money";
 import { num, usd } from "@/lib/format";
-import type { getCount } from "@/lib/queries/inventory";
+import type { getCount } from "@/backend/queries/inventory";
 
 type Count = Awaited<ReturnType<typeof getCount>>;
 type Entry = { qty: string; unitKey: string };

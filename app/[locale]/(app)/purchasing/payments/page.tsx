@@ -1,13 +1,13 @@
 import { Plus } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { AccessDenied } from "@/components/shared/access-denied";
-import { PageHeader } from "@/components/shared/page-header";
-import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { getContext } from "@/lib/context";
+import { AccessDenied } from "@/frontend/components/shared/access-denied";
+import { PageHeader } from "@/frontend/components/shared/page-header";
+import { Button } from "@/frontend/components/ui/button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/frontend/components/ui/table";
+import { getContext } from "@/backend/context";
 import { usd } from "@/lib/format";
-import { hasPermission } from "@/lib/permissions";
-import { listPayments } from "@/lib/queries/purchasing";
+import { hasPermission } from "@/backend/permissions";
+import { listPayments } from "@/backend/queries/purchasing";
 import type { Locale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 

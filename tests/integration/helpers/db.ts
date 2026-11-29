@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { TransactionRollbackError } from "drizzle-orm";
-import { createDb, type Database, type Tx } from "@/db/client";
+import { createDb, type Database, type Tx } from "@/backend/db/client";
 import { getTestDatabaseUrl } from "../test-db-url";
 
 const client = createDb(getTestDatabaseUrl(), { max: 5 });

@@ -1,4 +1,4 @@
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@/frontend/components/ui/skeleton";
 
 /** Shown while a back-office page loads (first load and every navigation). */
 export default function Loading() {

@@ -1,14 +1,14 @@
 import { Plus } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { AccessDenied } from "@/components/shared/access-denied";
-import { PageHeader } from "@/components/shared/page-header";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { getContext } from "@/lib/context";
+import { AccessDenied } from "@/frontend/components/shared/access-denied";
+import { PageHeader } from "@/frontend/components/shared/page-header";
+import { Badge } from "@/frontend/components/ui/badge";
+import { Button } from "@/frontend/components/ui/button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/frontend/components/ui/table";
+import { getContext } from "@/backend/context";
 import { fmtDateTime, REASON_LABELS } from "@/lib/format";
-import { hasPermission } from "@/lib/permissions";
-import { listAdjustments } from "@/lib/queries/inventory";
+import { hasPermission } from "@/backend/permissions";
+import { listAdjustments } from "@/backend/queries/inventory";
 import type { Locale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 

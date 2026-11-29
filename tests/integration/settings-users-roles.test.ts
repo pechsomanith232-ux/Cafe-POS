@@ -1,11 +1,11 @@
 import { and, eq } from "drizzle-orm";
 import { verifyPassword } from "better-auth/crypto";
 import { afterAll, describe, expect, it } from "vitest";
-import { account, auditLog, profiles, rolePermissions, roles, session, user } from "@/db/schema";
+import { account, auditLog, profiles, rolePermissions, roles, session, user } from "@/backend/db/schema";
 import { ConflictError, ValidationError } from "@/lib/errors";
-import { ForbiddenError } from "@/lib/permissions";
-import { createRole, updateRole } from "@/lib/services/roles";
-import { assignBranchRole, createUser, removeBranchRole, setUserActive, setUserPassword } from "@/lib/services/users";
+import { ForbiddenError } from "@/backend/permissions";
+import { createRole, updateRole } from "@/backend/services/roles";
+import { assignBranchRole, createUser, removeBranchRole, setUserActive, setUserPassword } from "@/backend/services/users";
 import { closeTestDb, withRollback } from "./helpers/db";
 import { createWorld } from "./helpers/fixtures";
 

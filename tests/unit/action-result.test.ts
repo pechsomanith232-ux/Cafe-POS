@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { toActionResult } from "@/lib/action-result";
 import { ConflictError, ValidationError } from "@/lib/errors";
-import { ForbiddenError } from "@/lib/permissions";
+import { ForbiddenError } from "@/backend/permissions";
 
 describe("toActionResult", () => {
   it("returns the value on success", async () => {

@@ -1,4 +1,4 @@
-import { hasPermission, type AppContext } from "./permissions";
+import { hasPermission, type AppContext } from "@/backend/permissions";
 import type { Messages } from "next-intl";
 import type { PermissionKey } from "./permissions-catalog";
 

@@ -16,18 +16,18 @@ import {
   testPinAction,
   updateUserNameAction,
 } from "@/app/[locale]/(app)/settings/actions";
-import { Field } from "@/components/shared/field";
-import { ManagerPinDialog } from "@/components/shared/manager-pin-dialog";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Separator } from "@/components/ui/separator";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Switch } from "@/components/ui/switch";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import type { UserRow } from "@/lib/queries/settings";
+import { Field } from "@/frontend/components/shared/field";
+import { ManagerPinDialog } from "@/frontend/components/shared/manager-pin-dialog";
+import { Badge } from "@/frontend/components/ui/badge";
+import { Button } from "@/frontend/components/ui/button";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/frontend/components/ui/dialog";
+import { Input } from "@/frontend/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/frontend/components/ui/select";
+import { Separator } from "@/frontend/components/ui/separator";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/frontend/components/ui/sheet";
+import { Switch } from "@/frontend/components/ui/switch";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/frontend/components/ui/table";
+import type { UserRow } from "@/backend/queries/settings";
 import { createUserInput } from "@/lib/validators/settings";
 
 type Option = { id: string; name: string };

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { toActionResult } from "@/lib/action-result";
-import { getContext } from "@/lib/context";
+import { getContext } from "@/backend/context";
 import {
   cancelCount,
   createAdjustment,
@@ -18,9 +18,9 @@ import {
   updateAdjustment,
   updateCategory,
   updateItem,
-} from "@/lib/services/inventory";
+} from "@/backend/services/inventory";
 import type { AdjustmentInput, ItemInput } from "@/lib/validators/inventory";
-import { setItemSale } from "@/lib/services/item-sale";
+import { setItemSale } from "@/backend/services/item-sale";
 import type { ItemSaleInput } from "@/lib/validators/item-sale";
 
 // Thin actions (plan §2.2): context → one service → refresh.

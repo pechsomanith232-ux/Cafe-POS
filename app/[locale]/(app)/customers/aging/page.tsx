@@ -1,9 +1,9 @@
-import { AccessDenied } from "@/components/shared/access-denied";
-import { PageHeader } from "@/components/shared/page-header";
-import { getContext } from "@/lib/context";
+import { AccessDenied } from "@/frontend/components/shared/access-denied";
+import { PageHeader } from "@/frontend/components/shared/page-header";
+import { getContext } from "@/backend/context";
 import { todayLocal } from "@/lib/dates";
-import { hasPermission } from "@/lib/permissions";
-import { arAging } from "@/lib/queries/customers";
+import { hasPermission } from "@/backend/permissions";
+import { arAging } from "@/backend/queries/customers";
 import { ArAgingTable } from "./ar-aging-table";
 import type { Locale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";

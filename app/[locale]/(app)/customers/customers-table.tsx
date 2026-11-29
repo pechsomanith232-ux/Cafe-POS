@@ -4,11 +4,11 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { Pencil, Plus } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { useState } from "react";
-import { DataTable } from "@/components/shared/data-table";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { DataTable } from "@/frontend/components/shared/data-table";
+import { Badge } from "@/frontend/components/ui/badge";
+import { Button } from "@/frontend/components/ui/button";
 import { usd } from "@/lib/format";
-import type { CustomerRow } from "@/lib/queries/customers";
+import type { CustomerRow } from "@/backend/queries/customers";
 import { CustomerDialog } from "./customer-dialog";
 
 export function CustomersTable({ rows, canManage }: { rows: CustomerRow[]; canManage: boolean }) {

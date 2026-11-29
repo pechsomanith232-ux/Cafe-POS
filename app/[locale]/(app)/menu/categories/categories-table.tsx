@@ -6,15 +6,15 @@ import { useRouter } from "@/i18n/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { createMenuCategoryAction, updateMenuCategoryAction } from "@/app/[locale]/(app)/menu/actions";
-import { DataTable } from "@/components/shared/data-table";
-import { Field } from "@/components/shared/field";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import type { MenuCategoryRow } from "@/lib/queries/menu";
+import { DataTable } from "@/frontend/components/shared/data-table";
+import { Field } from "@/frontend/components/shared/field";
+import { Badge } from "@/frontend/components/ui/badge";
+import { Button } from "@/frontend/components/ui/button";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/frontend/components/ui/dialog";
+import { Input } from "@/frontend/components/ui/input";
+import { Label } from "@/frontend/components/ui/label";
+import { Switch } from "@/frontend/components/ui/switch";
+import type { MenuCategoryRow } from "@/backend/queries/menu";
 
 function CategoryDialog({ category, onClose }: { category: MenuCategoryRow | null; onClose: () => void }) {
   const router = useRouter();

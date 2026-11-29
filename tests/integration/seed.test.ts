@@ -11,8 +11,8 @@ import {
   roles,
   user,
   userBranchRoles,
-} from "@/db/schema";
-import { seedDatabase } from "@/db/seed-data";
+} from "@/backend/db/schema";
+import { seedDatabase } from "@/backend/db/seed-data";
 import { DEFAULT_ROLES, PERMISSION_KEYS } from "@/lib/permissions-catalog";
 import { closeTestDb, withRollback } from "./helpers/db";
 

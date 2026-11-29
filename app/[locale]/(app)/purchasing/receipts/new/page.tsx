@@ -1,11 +1,11 @@
-import { AccessDenied } from "@/components/shared/access-denied";
-import { PageHeader } from "@/components/shared/page-header";
-import { ReceiptEditor } from "@/components/purchasing/receipt-editor";
-import { getContext } from "@/lib/context";
+import { AccessDenied } from "@/frontend/components/shared/access-denied";
+import { PageHeader } from "@/frontend/components/shared/page-header";
+import { ReceiptEditor } from "@/frontend/components/purchasing/receipt-editor";
+import { getContext } from "@/backend/context";
 import { todayLocal } from "@/lib/dates";
-import { currentRate, getOpenShift, listRegisters } from "@/lib/queries/pos";
-import { hasPermission } from "@/lib/permissions";
-import { listPaymentMethods, listPurchasableItems, listSupplierOptions } from "@/lib/queries/purchasing";
+import { currentRate, getOpenShift, listRegisters } from "@/backend/queries/pos";
+import { hasPermission } from "@/backend/permissions";
+import { listPaymentMethods, listPurchasableItems, listSupplierOptions } from "@/backend/queries/purchasing";
 import type { Locale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 

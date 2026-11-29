@@ -64,7 +64,7 @@ describe("integration test harness: safety", () => {
   });
 
   it("points the app's shared db client at the test database", async () => {
-    const { db, getSql } = await import("@/db");
+    const { db, getSql } = await import("@/backend/db");
     try {
       const rows = await db.execute<{ db: string }>(sql`select current_database() as db`);
       expect(rows[0].db).toBe(new URL(process.env.TEST_DATABASE_URL!).pathname.slice(1));

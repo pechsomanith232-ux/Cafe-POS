@@ -2,7 +2,7 @@
 
 import { TriangleAlert } from "lucide-react";
 import { useEffect } from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/frontend/components/ui/button";
 
 /** Route error boundary: an unexpected error in a page shows this instead of a blank screen. */
 export default function RouteError({ error, retry }: { error: unknown; retry: () => void }) {

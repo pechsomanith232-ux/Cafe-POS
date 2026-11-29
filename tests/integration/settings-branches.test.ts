@@ -1,9 +1,9 @@
 import { eq } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
-import { auditLog, branches, userBranchRoles } from "@/db/schema";
+import { auditLog, branches, userBranchRoles } from "@/backend/db/schema";
 import { ConflictError, ValidationError } from "@/lib/errors";
-import { ForbiddenError } from "@/lib/permissions";
-import { createBranch, setBranchActive, updateBranch } from "@/lib/services/branches";
+import { ForbiddenError } from "@/backend/permissions";
+import { createBranch, setBranchActive, updateBranch } from "@/backend/services/branches";
 import { closeTestDb, withRollback } from "./helpers/db";
 import { createWorld } from "./helpers/fixtures";
 

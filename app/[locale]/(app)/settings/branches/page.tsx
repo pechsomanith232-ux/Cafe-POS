@@ -1,8 +1,8 @@
-import { AccessDenied } from "@/components/shared/access-denied";
-import { PageHeader } from "@/components/shared/page-header";
-import { getContext } from "@/lib/context";
-import { hasPermission } from "@/lib/permissions";
-import { listBranches } from "@/lib/queries/settings";
+import { AccessDenied } from "@/frontend/components/shared/access-denied";
+import { PageHeader } from "@/frontend/components/shared/page-header";
+import { getContext } from "@/backend/context";
+import { hasPermission } from "@/backend/permissions";
+import { listBranches } from "@/backend/queries/settings";
 import { BranchesManager } from "./branches-manager";
 import type { Locale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";

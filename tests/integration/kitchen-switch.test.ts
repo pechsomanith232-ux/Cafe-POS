@@ -1,13 +1,13 @@
 import { eq } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
-import { orderLines, paymentMethods, registers } from "@/db/schema";
+import { orderLines, paymentMethods, registers } from "@/backend/db/schema";
 import { ValidationError } from "@/lib/errors";
-import { getPosMenu } from "@/lib/queries/pos";
-import { saveProduct } from "@/lib/services/menu";
-import { saveOrder } from "@/lib/services/orders";
-import { payOrder } from "@/lib/services/payments";
-import { saveBranchPosSettings } from "@/lib/services/pos-settings";
-import { openShift } from "@/lib/services/shifts";
+import { getPosMenu } from "@/backend/queries/pos";
+import { saveProduct } from "@/backend/services/menu";
+import { saveOrder } from "@/backend/services/orders";
+import { payOrder } from "@/backend/services/payments";
+import { saveBranchPosSettings } from "@/backend/services/pos-settings";
+import { openShift } from "@/backend/services/shifts";
 import { closeTestDb, withRollback } from "./helpers/db";
 import { createWorld } from "./helpers/fixtures";
 

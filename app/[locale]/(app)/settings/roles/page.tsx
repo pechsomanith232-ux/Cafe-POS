@@ -1,9 +1,9 @@
-import { AccessDenied } from "@/components/shared/access-denied";
-import { PageHeader } from "@/components/shared/page-header";
-import { getContext } from "@/lib/context";
-import { hasPermission } from "@/lib/permissions";
+import { AccessDenied } from "@/frontend/components/shared/access-denied";
+import { PageHeader } from "@/frontend/components/shared/page-header";
+import { getContext } from "@/backend/context";
+import { hasPermission } from "@/backend/permissions";
 import { PERMISSIONS, PERMISSIONS_WITH_LIMIT } from "@/lib/permissions-catalog";
-import { listRoles } from "@/lib/queries/settings";
+import { listRoles } from "@/backend/queries/settings";
 import { RolesManager } from "./roles-manager";
 import type { Locale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";

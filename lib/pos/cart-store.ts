@@ -3,7 +3,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type { Discount } from "@/lib/domain/pricing";
-import type { OrderDetail } from "@/lib/queries/pos";
+import type { OrderDetail } from "@/backend/queries/pos";
 
 // POS cart (plan §6). Lives in the browser until it is saved (Hold / Send to
 // kitchen); the server recalculates every total on save. Kept in

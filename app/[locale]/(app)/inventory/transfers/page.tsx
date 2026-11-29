@@ -1,12 +1,12 @@
 import { Plus } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { ReportTable } from "@/components/reports/report-table";
-import { AccessDenied } from "@/components/shared/access-denied";
-import { PageHeader } from "@/components/shared/page-header";
-import { Button } from "@/components/ui/button";
-import { getContext } from "@/lib/context";
-import { hasPermission } from "@/lib/permissions";
-import { listTransfers } from "@/lib/queries/inventory";
+import { ReportTable } from "@/frontend/components/reports/report-table";
+import { AccessDenied } from "@/frontend/components/shared/access-denied";
+import { PageHeader } from "@/frontend/components/shared/page-header";
+import { Button } from "@/frontend/components/ui/button";
+import { getContext } from "@/backend/context";
+import { hasPermission } from "@/backend/permissions";
+import { listTransfers } from "@/backend/queries/inventory";
 import type { Locale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 

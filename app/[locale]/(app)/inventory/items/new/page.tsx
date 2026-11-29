@@ -1,9 +1,9 @@
-import { AccessDenied } from "@/components/shared/access-denied";
-import { PageHeader } from "@/components/shared/page-header";
-import { ItemForm } from "@/components/inventory/item-form";
-import { getContext } from "@/lib/context";
-import { hasPermission } from "@/lib/permissions";
-import { listCategories } from "@/lib/queries/inventory";
+import { AccessDenied } from "@/frontend/components/shared/access-denied";
+import { PageHeader } from "@/frontend/components/shared/page-header";
+import { ItemForm } from "@/frontend/components/inventory/item-form";
+import { getContext } from "@/backend/context";
+import { hasPermission } from "@/backend/permissions";
+import { listCategories } from "@/backend/queries/inventory";
 import type { Locale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 

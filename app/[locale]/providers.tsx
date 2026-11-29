@@ -2,8 +2,8 @@
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
-import { OfflineBanner } from "@/components/shared/offline-banner";
-import { Toaster } from "@/components/ui/sonner";
+import { OfflineBanner } from "@/frontend/components/shared/offline-banner";
+import { Toaster } from "@/frontend/components/ui/sonner";
 
 /**
  * Client-side providers. TanStack Query is used for data that must refresh

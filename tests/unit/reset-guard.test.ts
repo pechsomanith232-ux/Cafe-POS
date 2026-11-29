@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assertResetAllowed } from "@/db/reset-guard";
+import { assertResetAllowed } from "@/backend/db/reset-guard";
 
 const LOCAL_URL = "postgres://postgres:postgres@localhost:5432/cafe_pos";
 

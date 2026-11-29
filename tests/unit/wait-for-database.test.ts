@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { waitForDatabase } from "@/db/wait-for-database";
+import { waitForDatabase } from "@/backend/db/wait-for-database";
 
 describe("waitForDatabase", () => {
   it("keeps trying until the database accepts connections", async () => {

@@ -1,13 +1,13 @@
 import { and, eq } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
-import { auditLog, itemUnits, items, modifierGroups, organizations, productVariants, recipeLines } from "@/db/schema";
+import { auditLog, itemUnits, items, modifierGroups, organizations, productVariants, recipeLines } from "@/backend/db/schema";
 import { ConflictError, ValidationError } from "@/lib/errors";
-import { ForbiddenError } from "@/lib/permissions";
-import { comboCost, getModifierGroup, getProduct, listMenuCategories, listModifierGroups, listProducts } from "@/lib/queries/menu";
-import { setOpeningStock } from "@/lib/services/inventory";
+import { ForbiddenError } from "@/backend/permissions";
+import { comboCost, getModifierGroup, getProduct, listMenuCategories, listModifierGroups, listProducts } from "@/backend/queries/menu";
+import { setOpeningStock } from "@/backend/services/inventory";
 import {
   createMenuCategory, saveModifierGroup, saveProduct, setBranchVariantPrice, updateMenuCategory, type ProductInput,
-} from "@/lib/services/menu";
+} from "@/backend/services/menu";
 import { closeTestDb, withRollback, type TestTx } from "./helpers/db";
 import { createItem, createWorld } from "./helpers/fixtures";
 
@@ -134,7 +134,7 @@ describe("products", () => {
       await expect(saveProduct(w.owner, null, { ...base, variants: [{ ...v, recipe: [{ itemId: foreignItem.id, unitKey: "base", qty: "1" }] }] })).rejects.toThrow(ValidationError);
       await expect(saveProduct(w.owner, null, { ...base, modifierGroupIds: [foreignGroup.id] })).rejects.toThrow(ValidationError);
       const foreignCat = await tx.insert(organizations).values({ name: "x" }).returning().then(async ([o]) => {
-        const { menuCategories } = await import("@/db/schema");
+        const { menuCategories } = await import("@/backend/db/schema");
         return (await tx.insert(menuCategories).values({ orgId: o.id, name: "Theirs" }).returning())[0];
       });
       await expect(saveProduct(w.owner, null, { ...base, categoryId: foreignCat.id })).rejects.toThrow(ValidationError);
@@ -217,8 +217,8 @@ describe("permissions", () => {
       await expect(setBranchVariantPrice(w.owner, { branchId: w.b2.id, variantId: large.id, price: "1", isAvailable: true })).rejects.toThrow(ForbiddenError);
       const b2 = await w.ctxFor(w.users.b2user);
       await expect(setBranchVariantPrice(b2, { branchId: w.b1.id, variantId: large.id, price: "1", isAvailable: true })).rejects.toThrow(ForbiddenError);
-      const { createRole } = await import("@/lib/services/roles");
-      const { assignBranchRole } = await import("@/lib/services/users");
+      const { createRole } = await import("@/backend/services/roles");
+      const { assignBranchRole } = await import("@/backend/services/users");
       const noMenu = await createRole(w.owner, { name: "Stock only", permissions: [{ key: "inventory.view" }] });
       await assignBranchRole(w.owner, { userId: w.users.cashier, branchId: w.b1.id, roleId: noMenu.id });
       const stockOnly = await w.ctxFor(w.users.cashier);
@@ -231,7 +231,7 @@ describe("review fixes", () => {
   it("re-saving a product after its ingredient is retired and its unit renamed keeps the quantities (#1)", async () => {
     await withRollback(async (tx) => {
       const w = await setup(tx);
-      const { listRecipeItems } = await import("@/lib/queries/menu");
+      const { listRecipeItems } = await import("@/backend/queries/menu");
       const { rehydrateRecipeLine } = await import("@/lib/domain/recipe");
       // Extra shot = 1 "shot" (18 g). Retire beans and rename the unit.
       await tx.update(items).set({ isActive: false }).where(eq(items.id, w.beans.id));
@@ -251,7 +251,7 @@ describe("review fixes", () => {
   it("setting an image doesn't change the product's updated_at, so the open form isn't reset (#2)", async () => {
     await withRollback(async (tx) => {
       const w = await setup(tx);
-      const { setProductImageKey } = await import("@/lib/services/menu");
+      const { setProductImageKey } = await import("@/backend/services/menu");
       const before = (await getProduct(w.owner, w.latte.id)).updatedAt;
       await new Promise((r) => setTimeout(r, 10));
       await setProductImageKey(w.owner, w.latte.id, `products/${w.latte.id}/abc.png`);

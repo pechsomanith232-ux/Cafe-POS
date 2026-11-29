@@ -1,10 +1,10 @@
-import { ensureBranchDefaults } from "@/lib/branch-defaults";
+import { ensureBranchDefaults } from "@/backend/branch-defaults";
 import { and, eq } from "drizzle-orm";
-import type { Executor } from "@/db/client";
-import { branches, itemUnits, items, organizations, roles, units, userBranchRoles } from "@/db/schema";
-import { seedDatabase } from "@/db/seed-data";
-import { insertAuthUser } from "@/lib/auth-users";
-import { buildContext } from "@/lib/context-builder";
+import type { Executor } from "@/backend/db/client";
+import { branches, itemUnits, items, organizations, roles, units, userBranchRoles } from "@/backend/db/schema";
+import { seedDatabase } from "@/backend/db/seed-data";
+import { insertAuthUser } from "@/backend/auth-users";
+import { buildContext } from "@/backend/context-builder";
 
 /**
  * Standard test world: org seeded with default roles, branches B1 + B2,

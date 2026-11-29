@@ -3,11 +3,11 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { ImageIcon, Plus } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { DataTable } from "@/components/shared/data-table";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { DataTable } from "@/frontend/components/shared/data-table";
+import { Badge } from "@/frontend/components/ui/badge";
+import { Button } from "@/frontend/components/ui/button";
 import { usd } from "@/lib/format";
-import type { ProductRow } from "@/lib/queries/menu";
+import type { ProductRow } from "@/backend/queries/menu";
 
 type Row = ProductRow & { imageUrl: string | null };
 

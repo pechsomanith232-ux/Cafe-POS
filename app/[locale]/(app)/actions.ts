@@ -4,9 +4,9 @@ import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { toActionResult } from "@/lib/action-result";
-import { BRANCH_COOKIE, getContext } from "@/lib/context";
-import { assertBranchAccess } from "@/lib/permissions";
-import { setUserPin } from "@/lib/services/users";
+import { BRANCH_COOKIE, getContext } from "@/backend/context";
+import { assertBranchAccess } from "@/backend/permissions";
+import { setUserPin } from "@/backend/services/users";
 
 /** Branch switcher: remember the active branch (validated against the user's branches). */
 export async function switchBranch(branchId: string) {

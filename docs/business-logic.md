@@ -352,20 +352,20 @@ Every report has a **branch** filter (or *All* with permission), a **date range*
 | Rule | Code |
 |---|---|
 | Unit conversion and display | `lib/domain/units.ts` |
-| Weighted average cost | `lib/domain/wac.ts`, applied in `lib/services/stock.ts` (`applyStockMovement`) |
-| Prices, discounts, tax, totals | `lib/domain/pricing.ts`, used by `lib/services/orders.ts` (`saveOrder`) |
+| Weighted average cost | `lib/domain/wac.ts`, applied in `backend/services/stock.ts` (`applyStockMovement`) |
+| Prices, discounts, tax, totals | `lib/domain/pricing.ts`, used by `backend/services/orders.ts` (`saveOrder`) |
 | Currency conversion, cash rounding, change | `lib/domain/currency.ts`, `lib/domain/money.ts` |
-| Paying, recipe deduction, COGS, void, refund | `lib/services/payments.ts` |
-| Shifts and expected cash | `lib/services/shifts.ts`, `lib/services/shift-cash.ts` |
-| Goods receipts, landed cost, supplier payments, returns | `lib/services/purchasing.ts`, `lib/domain/landed.ts`, `allocation.ts`, `aging.ts` |
-| Adjustments, counts, opening stock | `lib/services/inventory.ts` |
-| Transfers | `lib/services/transfers.ts` |
-| Customers and AR | `lib/services/customers.ts` |
-| Permissions and default roles | `lib/permissions.ts`, `lib/permissions-catalog.ts` |
-| Manager PIN and rate limit | `lib/services/pin.ts` |
-| Audit log | `lib/services/audit.ts` |
-| Reports | `lib/queries/reports/*` |
+| Paying, recipe deduction, COGS, void, refund | `backend/services/payments.ts` |
+| Shifts and expected cash | `backend/services/shifts.ts`, `backend/services/shift-cash.ts` |
+| Goods receipts, landed cost, supplier payments, returns | `backend/services/purchasing.ts`, `lib/domain/landed.ts`, `allocation.ts`, `aging.ts` |
+| Adjustments, counts, opening stock | `backend/services/inventory.ts` |
+| Transfers | `backend/services/transfers.ts` |
+| Customers and AR | `backend/services/customers.ts` |
+| Permissions and default roles | `backend/permissions.ts`, `lib/permissions-catalog.ts` |
+| Manager PIN and rate limit | `backend/services/pin.ts` |
+| Audit log | `backend/services/audit.ts` |
+| Reports | `backend/queries/reports/*` |
 
-Every function in `lib/services/` follows the same pattern: check the permission, open **one** database transaction, lock the rows it will change, write the ledger and the audit entry, commit. Screens and server actions never write stock or money directly.
+Every function in `backend/services/` follows the same pattern: check the permission, open **one** database transaction, lock the rows it will change, write the ledger and the audit entry, commit. Screens and server actions never write stock or money directly.
 
 The worked examples in Part 2 are also automated tests (`tests/unit`, `tests/integration`), so if a rule changes, a test fails.

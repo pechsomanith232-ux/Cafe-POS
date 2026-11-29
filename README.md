@@ -51,7 +51,7 @@ Check the server: <http://localhost:3000/api/health> should return
 |---|---|
 | `pnpm dev` | Start the dev server |
 | `pnpm db:up` / `pnpm db:down` | Start / stop PostgreSQL in Docker |
-| `pnpm db:generate` | Generate a SQL migration after changing `db/schema/*` |
+| `pnpm db:generate` | Generate a SQL migration after changing `backend/db/schema/*` |
 | `pnpm db:migrate` | Apply pending migrations |
 | `pnpm db:seed` | Insert starting data |
 | `pnpm db:seed:demo` | Demo data on a fresh database: 2 branches, 60 items, 40 products, 2 months of orders (about 4 minutes; run `pnpm db:reset` first) |
@@ -80,30 +80,28 @@ Optional image storage for local development (Phase 4):
 
 ## Project layout
 
+One Next.js app, with the code split by role: `frontend/` (UI), `backend/` (business logic and database, never sent to the browser), `lib/` (shared by both) and `app/` (pages and API; Next.js requires this name).
+
 ```
-app/                 Next.js routes (pages, layouts, API routes)
-  api/health/        Health check for Docker / Coolify
-components/ui/       shadcn/ui components
-db/
-  schema/            Drizzle schema, one file per module
-  client.ts          createDb(url)
-  index.ts           Shared app db client (reads DATABASE_URL)
-  migrator.ts        runMigrations(url)
-  migrate.ts, seed.ts, reset.ts   CLI scripts behind pnpm db:*
-drizzle/             Generated SQL migrations (committed)
-lib/
-  domain/            Pure business maths (money, units, WAC, ...) — unit-tested
+app/                 PAGES + API (Next.js routes)
+  [locale]/          Every page, under /en/... and /km/...; actions.ts beside a section = its server actions
+  api/               HTTP API routes (health, kitchen feed, low-stock, uploads)
+frontend/
+  components/        UI building blocks (ui/ = shadcn, pos/, inventory/, menu/, reports/, shell/, shared/...)
+backend/             BACKEND, server only
+  db/                Drizzle schema, db client, migrate/seed/reset scripts (pnpm db:*)
   services/          ALL writes (one transaction, permission check, audit)
-  queries/           Read-only queries for pages
-  validators/        Zod schemas shared by forms and services
+  queries/           Read-only queries for pages and reports
   auth.ts            Better Auth config;  context.ts  getContext()
   permissions.ts     requirePermission / hasPermission / branchScope
-  health.ts          Health check logic
-tests/
-  unit/              Fast tests, no database
-  integration/       Tests against the test database; each test runs in a
-                     transaction that is rolled back (withRollback)
-docker-compose.yml   Local PostgreSQL (+ optional MinIO)
+  storage.ts         Product image storage (local folder or S3)
+lib/                 SHARED by browser and server
+  domain/            Pure business maths (money, units, WAC, ...) — unit-tested
+  validators/        Zod schemas shared by forms and services
+  format.ts, utils.ts, errors.ts, permissions-catalog.ts, nav.ts ...
+i18n/, messages/     Languages (English, Khmer)
+drizzle/             Generated SQL migrations (committed)
+tests/               unit/, integration/ (Vitest), e2e/ (Playwright)
 ```
 
 ## Access control in one minute
@@ -123,7 +121,7 @@ docker-compose.yml   Local PostgreSQL (+ optional MinIO)
 
 See `plan.md` §2 for the full list. The important ones:
 
-- Stock and money change **only** in `lib/services/*`, each in one transaction
+- Stock and money change **only** in `backend/services/*`, each in one transaction
   with a permission check, row locks and an audit-log entry.
 - Use `numeric` in PostgreSQL and `decimal.js` (`lib/domain/money.ts`) in
   TypeScript — never floating point for money or quantities.

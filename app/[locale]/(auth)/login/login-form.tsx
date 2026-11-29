@@ -5,12 +5,12 @@ import { useSearchParams } from "next/navigation";
 import { useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { LanguageSwitcher } from "@/components/shared/language-switcher";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { LanguageSwitcher } from "@/frontend/components/shared/language-switcher";
+import { Alert, AlertDescription } from "@/frontend/components/ui/alert";
+import { Button } from "@/frontend/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card";
+import { Input } from "@/frontend/components/ui/input";
+import { Label } from "@/frontend/components/ui/label";
 import { authClient } from "@/lib/auth-client";
 import { safeRedirectPath, stripLocale } from "@/lib/safe-redirect";
 

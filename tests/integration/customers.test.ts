@@ -1,17 +1,17 @@
 import { and, eq } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
-import { auditLog, branches, cashMovements, goodsReceipts, paymentMethods, registers } from "@/db/schema";
+import { auditLog, branches, cashMovements, goodsReceipts, paymentMethods, registers } from "@/backend/db/schema";
 import { ValidationError } from "@/lib/errors";
-import { ForbiddenError } from "@/lib/permissions";
-import { arAging, getCustomer, listCustomers } from "@/lib/queries/customers";
-import { getOrder, getPosMenu, getShiftReport } from "@/lib/queries/pos";
-import { recordCustomerPayment, saveCustomer } from "@/lib/services/customers";
-import { saveProduct } from "@/lib/services/menu";
-import { saveOrder } from "@/lib/services/orders";
-import { payOrder } from "@/lib/services/payments";
-import { saveBranchPosSettings, savePaymentMethod } from "@/lib/services/pos-settings";
-import { saveAndPostReceipt } from "@/lib/services/purchasing";
-import { openShift } from "@/lib/services/shifts";
+import { ForbiddenError } from "@/backend/permissions";
+import { arAging, getCustomer, listCustomers } from "@/backend/queries/customers";
+import { getOrder, getPosMenu, getShiftReport } from "@/backend/queries/pos";
+import { recordCustomerPayment, saveCustomer } from "@/backend/services/customers";
+import { saveProduct } from "@/backend/services/menu";
+import { saveOrder } from "@/backend/services/orders";
+import { payOrder } from "@/backend/services/payments";
+import { saveBranchPosSettings, savePaymentMethod } from "@/backend/services/pos-settings";
+import { saveAndPostReceipt } from "@/backend/services/purchasing";
+import { openShift } from "@/backend/services/shifts";
 import { closeTestDb, withRollback, type TestTx } from "./helpers/db";
 import { createItem, createWorld } from "./helpers/fixtures";
 

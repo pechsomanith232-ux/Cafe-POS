@@ -1,11 +1,11 @@
 import { and, eq, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
-import { stockLevels, stockMovements, stockTransferLines, userBranchRoles } from "@/db/schema";
-import { ForbiddenError, } from "@/lib/permissions";
+import { stockLevels, stockMovements, stockTransferLines, userBranchRoles } from "@/backend/db/schema";
+import { ForbiddenError, } from "@/backend/permissions";
 import { ValidationError } from "@/lib/errors";
-import { getTransfer, listTransfers } from "@/lib/queries/inventory";
-import { setOpeningStock } from "@/lib/services/inventory";
-import { cancelTransfer, createTransfer, receiveTransfer, sendTransfer } from "@/lib/services/transfers";
+import { getTransfer, listTransfers } from "@/backend/queries/inventory";
+import { setOpeningStock } from "@/backend/services/inventory";
+import { cancelTransfer, createTransfer, receiveTransfer, sendTransfer } from "@/backend/services/transfers";
 import { closeTestDb, withRollback, type TestTx } from "./helpers/db";
 import { createItem, createWorld } from "./helpers/fixtures";
 

@@ -8,7 +8,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  const { getSql } = await import("@/db");
+  const { getSql } = await import("@/backend/db");
   await getSql().end();
 });
 

@@ -1,6 +1,6 @@
 import { unstable_rethrow } from "next/navigation";
 import { AppError, ApprovalRequiredError, ValidationError } from "./errors";
-import { ForbiddenError } from "./permissions";
+import { ForbiddenError } from "@/backend/permissions";
 
 export type ActionResult<T = void> =
   | { ok: true; data: T }

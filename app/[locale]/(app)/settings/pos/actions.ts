@@ -2,8 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { toActionResult } from "@/lib/action-result";
-import { getContext } from "@/lib/context";
-import { saveBranchPosSettings, saveDiningTable, savePaymentMethod, setExchangeRate } from "@/lib/services/pos-settings";
+import { getContext } from "@/backend/context";
+import { saveBranchPosSettings, saveDiningTable, savePaymentMethod, setExchangeRate } from "@/backend/services/pos-settings";
 import type { BranchPosSettingsInput, DiningTableInput, PaymentMethodInput } from "@/lib/validators/pos";
 
 export async function saveDiningTableAction(id: string | null, input: DiningTableInput) {

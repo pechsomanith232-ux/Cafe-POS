@@ -1,7 +1,7 @@
 import { Suspense } from "react";
-import { AppSidebar } from "@/components/shell/app-sidebar";
+import { AppSidebar } from "@/frontend/components/shell/app-sidebar";
 import Loading from "./loading";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@/frontend/components/ui/skeleton";
 import type { Locale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 

@@ -4,14 +4,14 @@ import { useRouter } from "@/i18n/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { allocateSupplierCreditAction, updateSupplierAction } from "@/app/[locale]/(app)/purchasing/actions";
-import { SupplierDialog, type SupplierFormValue } from "@/components/purchasing/supplier-dialog";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import { SupplierDialog, type SupplierFormValue } from "@/frontend/components/purchasing/supplier-dialog";
+import { Button } from "@/frontend/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/frontend/components/ui/dialog";
+import { Input } from "@/frontend/components/ui/input";
 import { autoAllocate } from "@/lib/domain/allocation";
 import { dec, sum } from "@/lib/domain/money";
 import { usd } from "@/lib/format";
-import type { OpenReceipt } from "@/lib/queries/purchasing";
+import type { OpenReceipt } from "@/backend/queries/purchasing";
 
 export function SupplierActions({ supplier }: { supplier: SupplierFormValue }) {
   const router = useRouter();

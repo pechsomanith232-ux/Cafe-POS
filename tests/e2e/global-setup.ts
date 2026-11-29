@@ -1,12 +1,12 @@
 // Fresh test database with an owner (with a manager PIN) and one product.
 import { eq } from "drizzle-orm";
-import { createDb } from "@/db/client";
-import { branches, organizations, userBranchRoles } from "@/db/schema";
-import { seedDatabase } from "@/db/seed-data";
-import { buildContext } from "@/lib/context-builder";
-import { createItem, setOpeningStock } from "@/lib/services/inventory";
-import { saveProduct } from "@/lib/services/menu";
-import { setUserPin } from "@/lib/services/users";
+import { createDb } from "@/backend/db/client";
+import { branches, organizations, userBranchRoles } from "@/backend/db/schema";
+import { seedDatabase } from "@/backend/db/seed-data";
+import { buildContext } from "@/backend/context-builder";
+import { createItem, setOpeningStock } from "@/backend/services/inventory";
+import { saveProduct } from "@/backend/services/menu";
+import { setUserPin } from "@/backend/services/users";
 import resetTestDatabase from "../integration/global-setup";
 import { getTestDatabaseUrl } from "../integration/test-db-url";
 import { OWNER, PIN } from "./fixtures";

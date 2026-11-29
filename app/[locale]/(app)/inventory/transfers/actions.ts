@@ -2,8 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { toActionResult } from "@/lib/action-result";
-import { getContext } from "@/lib/context";
-import { cancelTransfer, createTransfer, receiveTransfer, sendTransfer } from "@/lib/services/transfers";
+import { getContext } from "@/backend/context";
+import { cancelTransfer, createTransfer, receiveTransfer, sendTransfer } from "@/backend/services/transfers";
 import type { ReceiveTransferInput, TransferInput } from "@/lib/validators/inventory";
 
 const refresh = () => revalidatePath("/[locale]/(app)/inventory", "layout");

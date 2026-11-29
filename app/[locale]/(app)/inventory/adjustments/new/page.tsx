@@ -1,9 +1,9 @@
-import { AccessDenied } from "@/components/shared/access-denied";
-import { PageHeader } from "@/components/shared/page-header";
-import { AdjustmentEditor } from "@/components/inventory/adjustment-editor";
-import { getContext } from "@/lib/context";
-import { hasPermission } from "@/lib/permissions";
-import { listItemOptions } from "@/lib/queries/inventory";
+import { AccessDenied } from "@/frontend/components/shared/access-denied";
+import { PageHeader } from "@/frontend/components/shared/page-header";
+import { AdjustmentEditor } from "@/frontend/components/inventory/adjustment-editor";
+import { getContext } from "@/backend/context";
+import { hasPermission } from "@/backend/permissions";
+import { listItemOptions } from "@/backend/queries/inventory";
 import type { Locale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 

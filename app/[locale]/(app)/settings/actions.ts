@@ -3,12 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { toActionResult } from "@/lib/action-result";
-import { getContext } from "@/lib/context";
-import { requirePermission } from "@/lib/permissions";
+import { getContext } from "@/backend/context";
+import { requirePermission } from "@/backend/permissions";
 import { PERMISSION_KEYS, type PermissionKey } from "@/lib/permissions-catalog";
-import { createBranch, setBranchActive, updateBranch } from "@/lib/services/branches";
-import { listPinApprovers, verifyManagerPin } from "@/lib/services/pin";
-import { createRole, deleteRole, updateRole } from "@/lib/services/roles";
+import { createBranch, setBranchActive, updateBranch } from "@/backend/services/branches";
+import { listPinApprovers, verifyManagerPin } from "@/backend/services/pin";
+import { createRole, deleteRole, updateRole } from "@/backend/services/roles";
 import {
   assignBranchRole,
   createUser,
@@ -17,7 +17,7 @@ import {
   setUserPassword,
   setUserPin,
   updateUserName,
-} from "@/lib/services/users";
+} from "@/backend/services/users";
 import type { BranchInput, CreateUserInput, RoleInput } from "@/lib/validators/settings";
 
 // Thin actions (plan §2.2): build the context, call ONE service, refresh the page.

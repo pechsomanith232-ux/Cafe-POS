@@ -1,9 +1,9 @@
 import { notFound } from "next/navigation";
-import { AutoPrint } from "@/components/print/auto-print";
-import { getContext } from "@/lib/context";
+import { AutoPrint } from "@/frontend/components/print/auto-print";
+import { getContext } from "@/backend/context";
 import { cashDisplay } from "@/lib/domain/currency";
 import { NotFoundError } from "@/lib/errors";
-import { getReceiptData } from "@/lib/queries/pos";
+import { getReceiptData } from "@/backend/queries/pos";
 import type { Locale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 

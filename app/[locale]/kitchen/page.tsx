@@ -1,10 +1,10 @@
 import { eq } from "drizzle-orm";
-import { branches } from "@/db/schema";
-import { KitchenBoard } from "@/components/kitchen/kitchen-board";
+import { branches } from "@/backend/db/schema";
+import { KitchenBoard } from "@/frontend/components/kitchen/kitchen-board";
 import { readBranchSettings } from "@/lib/branch-settings";
-import { AccessDenied } from "@/components/shared/access-denied";
-import { getContext } from "@/lib/context";
-import { hasPermission } from "@/lib/permissions";
+import { AccessDenied } from "@/frontend/components/shared/access-denied";
+import { getContext } from "@/backend/context";
+import { hasPermission } from "@/backend/permissions";
 import type { Locale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 

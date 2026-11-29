@@ -1,6 +1,6 @@
 import { eq, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
-import { items, stockMovements, units } from "@/db/schema";
+import { items, stockMovements, units } from "@/backend/db/schema";
 import { closeTestDb, dbErrorMessage, testDb, withRollback } from "./helpers/db";
 import { createWorld } from "./helpers/fixtures";
 

@@ -1,12 +1,12 @@
 import { notFound } from "next/navigation";
-import { AccessDenied } from "@/components/shared/access-denied";
-import { PageHeader } from "@/components/shared/page-header";
-import { ForbiddenError } from "@/lib/permissions";
-import { Badge } from "@/components/ui/badge";
-import { getContext } from "@/lib/context";
+import { AccessDenied } from "@/frontend/components/shared/access-denied";
+import { PageHeader } from "@/frontend/components/shared/page-header";
+import { ForbiddenError } from "@/backend/permissions";
+import { Badge } from "@/frontend/components/ui/badge";
+import { getContext } from "@/backend/context";
 import { NotFoundError } from "@/lib/errors";
 import { fmtDateTime } from "@/lib/format";
-import { getCount } from "@/lib/queries/inventory";
+import { getCount } from "@/backend/queries/inventory";
 import { CountSheet } from "./count-sheet";
 import type { Locale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";

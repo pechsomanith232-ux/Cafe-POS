@@ -1,15 +1,15 @@
 import { notFound } from "next/navigation";
-import { AccessDenied } from "@/components/shared/access-denied";
-import { PageHeader } from "@/components/shared/page-header";
-import { AdjustmentEditor } from "@/components/inventory/adjustment-editor";
-import { Badge } from "@/components/ui/badge";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { getContext } from "@/lib/context";
+import { AccessDenied } from "@/frontend/components/shared/access-denied";
+import { PageHeader } from "@/frontend/components/shared/page-header";
+import { AdjustmentEditor } from "@/frontend/components/inventory/adjustment-editor";
+import { Badge } from "@/frontend/components/ui/badge";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/frontend/components/ui/table";
+import { getContext } from "@/backend/context";
 import { dec } from "@/lib/domain/money";
 import { NotFoundError } from "@/lib/errors";
 import { fmtDateTime, num, REASON_LABELS, usd } from "@/lib/format";
-import { ForbiddenError, hasPermission } from "@/lib/permissions";
-import { getAdjustment, listItemOptions } from "@/lib/queries/inventory";
+import { ForbiddenError, hasPermission } from "@/backend/permissions";
+import { getAdjustment, listItemOptions } from "@/backend/queries/inventory";
 import type { Locale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 

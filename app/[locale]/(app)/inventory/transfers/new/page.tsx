@@ -1,11 +1,11 @@
 import { and, asc, eq, ne } from "drizzle-orm";
-import { branches } from "@/db/schema";
-import { TransferEditor } from "@/components/inventory/transfer-editor";
-import { AccessDenied } from "@/components/shared/access-denied";
-import { PageHeader } from "@/components/shared/page-header";
-import { getContext } from "@/lib/context";
-import { hasPermission } from "@/lib/permissions";
-import { itemOptionsFor } from "@/lib/queries/inventory";
+import { branches } from "@/backend/db/schema";
+import { TransferEditor } from "@/frontend/components/inventory/transfer-editor";
+import { AccessDenied } from "@/frontend/components/shared/access-denied";
+import { PageHeader } from "@/frontend/components/shared/page-header";
+import { getContext } from "@/backend/context";
+import { hasPermission } from "@/backend/permissions";
+import { itemOptionsFor } from "@/backend/queries/inventory";
 import type { Locale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 

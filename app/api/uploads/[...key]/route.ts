@@ -1,5 +1,5 @@
-import { getSessionUserId } from "@/lib/context";
-import { getStorage, isSafeKey } from "@/lib/storage";
+import { getSessionUserId } from "@/backend/context";
+import { getStorage, isSafeKey } from "@/backend/storage";
 
 // Serves product images stored by the local storage driver (development and
 // single-server installs). With STORAGE_DRIVER=s3 images come from the bucket.

@@ -1,9 +1,9 @@
-import { AccessDenied } from "@/components/shared/access-denied";
-import { PageHeader } from "@/components/shared/page-header";
-import { ModifierGroupForm } from "@/components/menu/modifier-group-form";
-import { getContext } from "@/lib/context";
-import { canManageMenu } from "@/lib/menu-access";
-import { canSeeCost, listRecipeItems } from "@/lib/queries/menu";
+import { AccessDenied } from "@/frontend/components/shared/access-denied";
+import { PageHeader } from "@/frontend/components/shared/page-header";
+import { ModifierGroupForm } from "@/frontend/components/menu/modifier-group-form";
+import { getContext } from "@/backend/context";
+import { canManageMenu } from "@/backend/menu-access";
+import { canSeeCost, listRecipeItems } from "@/backend/queries/menu";
 import type { Locale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 

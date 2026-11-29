@@ -4,13 +4,13 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { Link } from "@/i18n/navigation";
 import { useRouter } from "@/i18n/navigation";
 import { useMemo } from "react";
-import { DataTable } from "@/components/shared/data-table";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { DataTable } from "@/frontend/components/shared/data-table";
+import { Badge } from "@/frontend/components/ui/badge";
+import { Input } from "@/frontend/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/frontend/components/ui/select";
 import { MOVEMENT_TYPES } from "@/lib/domain/wac";
 import { fmtDateTime, MOVEMENT_LABELS, num, usd } from "@/lib/format";
-import type { MovementRow } from "@/lib/queries/inventory";
+import type { MovementRow } from "@/backend/queries/inventory";
 
 const ALL = "__all__";
 type Filters = { itemId?: string; type?: string; from?: string; to?: string };

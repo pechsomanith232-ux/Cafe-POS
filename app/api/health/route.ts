@@ -1,5 +1,5 @@
-import { getSql } from "@/db";
-import { checkHealth } from "@/lib/health";
+import { getSql } from "@/backend/db";
+import { checkHealth } from "@/backend/health";
 
 // GET /api/health — used by the Docker HEALTHCHECK, Coolify and uptime checks.
 export async function GET(request: Request): Promise<Response> {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkHealth } from "@/lib/health";
+import { checkHealth } from "@/backend/health";
 
 describe("checkHealth", () => {
   it("reports ok when the database answers", async () => {

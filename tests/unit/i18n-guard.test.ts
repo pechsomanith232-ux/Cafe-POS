@@ -13,7 +13,7 @@ function walk(dir: string): string[] {
   });
 }
 
-const files = ["app", "components", "lib"]
+const files = ["app", "frontend", "backend", "lib"]
   .flatMap((d) => walk(join(root, d)))
   .map((p) => ({ path: p.slice(root.length + 1).split(sep).join("/"), text: readFileSync(p, "utf8") }));
 

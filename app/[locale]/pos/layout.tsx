@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@/frontend/components/ui/skeleton";
 import type { Locale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { auth } from "@/lib/auth";
+import { auth } from "@/backend/auth";
 
 // Review #5: names change only through the audited users service.
 describe("Better Auth endpoints", () => {

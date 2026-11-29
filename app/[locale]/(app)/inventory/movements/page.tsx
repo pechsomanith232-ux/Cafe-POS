@@ -1,11 +1,11 @@
 import { Link } from "@/i18n/navigation";
-import { AccessDenied } from "@/components/shared/access-denied";
-import { PageHeader } from "@/components/shared/page-header";
-import { Button } from "@/components/ui/button";
-import { getContext } from "@/lib/context";
+import { AccessDenied } from "@/frontend/components/shared/access-denied";
+import { PageHeader } from "@/frontend/components/shared/page-header";
+import { Button } from "@/frontend/components/ui/button";
+import { getContext } from "@/backend/context";
 import { MOVEMENT_TYPES } from "@/lib/domain/wac";
-import { hasPermission } from "@/lib/permissions";
-import { listItemOptions, listMovements } from "@/lib/queries/inventory";
+import { hasPermission } from "@/backend/permissions";
+import { listItemOptions, listMovements } from "@/backend/queries/inventory";
 import { MovementsTable } from "./movements-table";
 import type { Locale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";

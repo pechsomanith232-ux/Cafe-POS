@@ -1,12 +1,12 @@
-import { ReportFilters } from "@/components/reports/report-filters";
-import { ReportHeader } from "@/components/reports/report-header";
-import { ReportTable } from "@/components/reports/report-table";
-import { StatTiles } from "@/components/reports/stat-tiles";
-import { AccessDenied } from "@/components/shared/access-denied";
-import { getContext } from "@/lib/context";
+import { ReportFilters } from "@/frontend/components/reports/report-filters";
+import { ReportHeader } from "@/frontend/components/reports/report-header";
+import { ReportTable } from "@/frontend/components/reports/report-table";
+import { StatTiles } from "@/frontend/components/reports/stat-tiles";
+import { AccessDenied } from "@/frontend/components/shared/access-denied";
+import { getContext } from "@/backend/context";
 import { usd } from "@/lib/format";
-import { stockValuation, type ValuationUnit } from "@/lib/queries/reports/inventory";
-import { asOfParam, filterProps, readReportFilter, str } from "@/lib/reports/filters";
+import { stockValuation, type ValuationUnit } from "@/backend/queries/reports/inventory";
+import { asOfParam, filterProps, readReportFilter, str } from "@/backend/reports/filters";
 import type { Locale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 

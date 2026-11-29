@@ -3,11 +3,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { ValidationError } from "@/lib/errors";
-import { ForbiddenError } from "@/lib/permissions";
-import { getProduct } from "@/lib/queries/menu";
-import { saveProduct } from "@/lib/services/menu";
-import { removeProductImage, uploadProductImage } from "@/lib/services/menu-images";
-import { localDriver } from "@/lib/storage";
+import { ForbiddenError } from "@/backend/permissions";
+import { getProduct } from "@/backend/queries/menu";
+import { saveProduct } from "@/backend/services/menu";
+import { removeProductImage, uploadProductImage } from "@/backend/services/menu-images";
+import { localDriver } from "@/backend/storage";
 import { closeTestDb, withRollback } from "./helpers/db";
 import { createWorld } from "./helpers/fixtures";
 

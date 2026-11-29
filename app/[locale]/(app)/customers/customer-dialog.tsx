@@ -3,12 +3,12 @@
 import { useRouter } from "@/i18n/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { Field } from "@/components/shared/field";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
+import { Field } from "@/frontend/components/shared/field";
+import { Button } from "@/frontend/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/frontend/components/ui/dialog";
+import { Input } from "@/frontend/components/ui/input";
+import { Label } from "@/frontend/components/ui/label";
+import { Switch } from "@/frontend/components/ui/switch";
 import { saveCustomerAction } from "./actions";
 
 type C = { id: string; name: string; phone: string | null; creditLimit: string | null; note: string | null; isActive: boolean };

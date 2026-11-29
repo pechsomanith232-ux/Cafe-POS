@@ -1,7 +1,7 @@
 // Runs once before the integration suite: makes sure the test database exists,
 // wipes it, and applies every migration from scratch (plan §8, Phase 0).
 import postgres from "postgres";
-import { runMigrations } from "@/db/migrator";
+import { runMigrations } from "@/backend/db/migrator";
 import { getTestDatabaseUrl } from "./test-db-url";
 
 async function ensureDatabaseExists(url: string) {

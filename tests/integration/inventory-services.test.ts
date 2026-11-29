@@ -1,9 +1,9 @@
 import { and, eq } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
-import { auditLog, stockLevels, stockMovements } from "@/db/schema";
+import { auditLog, stockLevels, stockMovements } from "@/backend/db/schema";
 import { ConflictError, ValidationError } from "@/lib/errors";
-import { ForbiddenError } from "@/lib/permissions";
-import { getItem, listItems, listMovements, lowStock } from "@/lib/queries/inventory";
+import { ForbiddenError } from "@/backend/permissions";
+import { getItem, listItems, listMovements, lowStock } from "@/backend/queries/inventory";
 import {
   cancelCount,
   createAdjustment,
@@ -16,7 +16,7 @@ import {
   setOpeningStock,
   setReorderLevel,
   updateItem,
-} from "@/lib/services/inventory";
+} from "@/backend/services/inventory";
 import { closeTestDb, withRollback, type TestTx } from "./helpers/db";
 import { createWorld } from "./helpers/fixtures";
 

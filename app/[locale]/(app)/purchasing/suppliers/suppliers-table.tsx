@@ -4,12 +4,12 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { Plus } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { useState } from "react";
-import { SupplierDialog } from "@/components/purchasing/supplier-dialog";
-import { DataTable } from "@/components/shared/data-table";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { SupplierDialog } from "@/frontend/components/purchasing/supplier-dialog";
+import { DataTable } from "@/frontend/components/shared/data-table";
+import { Badge } from "@/frontend/components/ui/badge";
+import { Button } from "@/frontend/components/ui/button";
 import { usd } from "@/lib/format";
-import type { SupplierRow } from "@/lib/queries/purchasing";
+import type { SupplierRow } from "@/backend/queries/purchasing";
 
 const columns: ColumnDef<SupplierRow, unknown>[] = [
   {

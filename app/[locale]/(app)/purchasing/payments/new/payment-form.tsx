@@ -4,16 +4,16 @@ import { useRouter } from "@/i18n/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { openReceiptsAction, recordSupplierPaymentAction } from "@/app/[locale]/(app)/purchasing/actions";
-import { Field } from "@/components/shared/field";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Field } from "@/frontend/components/shared/field";
+import { Button } from "@/frontend/components/ui/button";
+import { Card, CardContent } from "@/frontend/components/ui/card";
+import { Input } from "@/frontend/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/frontend/components/ui/select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/frontend/components/ui/table";
 import { autoAllocate } from "@/lib/domain/allocation";
 import { dec, sum } from "@/lib/domain/money";
 import { usd } from "@/lib/format";
-import type { OpenReceipt } from "@/lib/queries/purchasing";
+import type { OpenReceipt } from "@/backend/queries/purchasing";
 
 const isNum = (v: string) => /^\d+(\.\d+)?$/.test(v.trim());
 

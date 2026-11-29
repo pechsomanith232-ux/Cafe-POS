@@ -1,10 +1,10 @@
-import { ReportFilters } from "@/components/reports/report-filters";
-import { ReportHeader, fmtRange } from "@/components/reports/report-header";
-import { ReportTable } from "@/components/reports/report-table";
-import { AccessDenied } from "@/components/shared/access-denied";
-import { getContext } from "@/lib/context";
-import { salesByItem, type SalesDimension } from "@/lib/queries/reports/sales";
-import { filterProps, readReportFilter, str } from "@/lib/reports/filters";
+import { ReportFilters } from "@/frontend/components/reports/report-filters";
+import { ReportHeader, fmtRange } from "@/frontend/components/reports/report-header";
+import { ReportTable } from "@/frontend/components/reports/report-table";
+import { AccessDenied } from "@/frontend/components/shared/access-denied";
+import { getContext } from "@/backend/context";
+import { salesByItem, type SalesDimension } from "@/backend/queries/reports/sales";
+import { filterProps, readReportFilter, str } from "@/backend/reports/filters";
 import type { Locale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 

@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, it } from "vitest";
-import { ForbiddenError } from "@/lib/permissions";
-import { listAudit, listBranches, listRoles, listUsers } from "@/lib/queries/settings";
-import { writeAudit } from "@/lib/services/audit";
+import { ForbiddenError } from "@/backend/permissions";
+import { listAudit, listBranches, listRoles, listUsers } from "@/backend/queries/settings";
+import { writeAudit } from "@/backend/services/audit";
 import { closeTestDb, withRollback } from "./helpers/db";
 import { createWorld } from "./helpers/fixtures";
 

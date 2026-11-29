@@ -1,14 +1,14 @@
-import { ReportFilters } from "@/components/reports/report-filters";
-import { ReportHeader, fmtRange } from "@/components/reports/report-header";
-import { ReportTable } from "@/components/reports/report-table";
-import { StatTiles } from "@/components/reports/stat-tiles";
-import { AccessDenied } from "@/components/shared/access-denied";
-import { getContext } from "@/lib/context";
+import { ReportFilters } from "@/frontend/components/reports/report-filters";
+import { ReportHeader, fmtRange } from "@/frontend/components/reports/report-header";
+import { ReportTable } from "@/frontend/components/reports/report-table";
+import { StatTiles } from "@/frontend/components/reports/stat-tiles";
+import { AccessDenied } from "@/frontend/components/shared/access-denied";
+import { getContext } from "@/backend/context";
 import { usd } from "@/lib/format";
-import { hasPermission } from "@/lib/permissions";
-import { listCustomers } from "@/lib/queries/customers";
-import { customerStatement } from "@/lib/queries/reports/ar";
-import { filterProps, readReportFilter, str } from "@/lib/reports/filters";
+import { hasPermission } from "@/backend/permissions";
+import { listCustomers } from "@/backend/queries/customers";
+import { customerStatement } from "@/backend/queries/reports/ar";
+import { filterProps, readReportFilter, str } from "@/backend/reports/filters";
 import type { Locale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 

@@ -2,18 +2,18 @@
 
 import { revalidatePath } from "next/cache";
 import { toActionResult } from "@/lib/action-result";
-import { getContext } from "@/lib/context";
+import { getContext } from "@/backend/context";
 import { ValidationError } from "@/lib/errors";
-import { comboCost } from "@/lib/queries/menu";
+import { comboCost } from "@/backend/queries/menu";
 import {
   createMenuCategory,
   saveModifierGroup,
   saveProduct,
   setBranchVariantPrice,
   updateMenuCategory,
-} from "@/lib/services/menu";
-import { removeProductImage, uploadProductImage } from "@/lib/services/menu-images";
-import { MAX_IMAGE_BYTES } from "@/lib/storage";
+} from "@/backend/services/menu";
+import { removeProductImage, uploadProductImage } from "@/backend/services/menu-images";
+import { MAX_IMAGE_BYTES } from "@/backend/storage";
 import type { MenuCategoryInput, ModifierGroupInput, ProductInput } from "@/lib/validators/menu";
 
 // Thin actions (plan §2.2): context → one service → refresh.

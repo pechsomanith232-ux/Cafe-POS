@@ -1,8 +1,8 @@
 import { count, countDistinct, eq, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
-import { branches, items, orders, products, shifts, stockMovements } from "@/db/schema";
-import { seedDemo } from "@/db/demo-data";
-import { seedDatabase } from "@/db/seed-data";
+import { branches, items, orders, products, shifts, stockMovements } from "@/backend/db/schema";
+import { seedDemo } from "@/backend/db/demo-data";
+import { seedDatabase } from "@/backend/db/seed-data";
 import { closeTestDb, withRollback } from "./helpers/db";
 
 afterAll(closeTestDb);

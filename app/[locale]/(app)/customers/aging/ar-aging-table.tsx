@@ -2,10 +2,10 @@
 
 import type { ColumnDef } from "@tanstack/react-table";
 import { useRouter } from "@/i18n/navigation";
-import { DataTable } from "@/components/shared/data-table";
-import { Input } from "@/components/ui/input";
+import { DataTable } from "@/frontend/components/shared/data-table";
+import { Input } from "@/frontend/components/ui/input";
 import { usd } from "@/lib/format";
-import type { arAging } from "@/lib/queries/customers";
+import type { arAging } from "@/backend/queries/customers";
 
 type Data = Awaited<ReturnType<typeof arAging>>;
 type Row = Data["rows"][number];

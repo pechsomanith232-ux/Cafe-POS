@@ -3,19 +3,19 @@ import { afterAll, describe, expect, it } from "vitest";
 import {
   auditLog, branches, goodsReceiptLines, goodsReceipts, items, organizations, paymentMethods, roles, stockLevels, stockMovements,
   supplierPaymentAllocations, supplierPayments, suppliers, userBranchRoles,
-} from "@/db/schema";
-import { insertAuthUser } from "@/lib/auth-users";
-import { buildContext } from "@/lib/context-builder";
+} from "@/backend/db/schema";
+import { insertAuthUser } from "@/backend/auth-users";
+import { buildContext } from "@/backend/context-builder";
 import { NotFoundError, ValidationError } from "@/lib/errors";
-import { ForbiddenError } from "@/lib/permissions";
-import { apAging, getReceipt, getSupplier, listOpenReceipts, listSupplierOptions } from "@/lib/queries/purchasing";
-import { createItem } from "@/lib/services/inventory";
+import { ForbiddenError } from "@/backend/permissions";
+import { apAging, getReceipt, getSupplier, listOpenReceipts, listSupplierOptions } from "@/backend/queries/purchasing";
+import { createItem } from "@/backend/services/inventory";
 import {
   allocateSupplierCredit, createSupplier, createSupplierReturn, deleteReceipt, postGoodsReceipt, recordSupplierPayment,
   saveAndPostReceipt, saveReceipt, updateSupplier,
-} from "@/lib/services/purchasing";
-import { createRole } from "@/lib/services/roles";
-import { assignBranchRole } from "@/lib/services/users";
+} from "@/backend/services/purchasing";
+import { createRole } from "@/backend/services/roles";
+import { assignBranchRole } from "@/backend/services/users";
 import { cleanupCommitted, closeTestDb, testDb, withRollback, type TestTx } from "./helpers/db";
 import { createItem as createRawItem, createWorld } from "./helpers/fixtures";
 
@@ -173,7 +173,7 @@ describe("review #4: purchasing concurrency (committed data)", () => {
       const [org] = await testDb.insert(organizations).values({ name: "PCO" }).returning(); ids.org = org.id;
       const [branch] = await testDb.insert(branches).values({ orgId: org.id, code: "PC", name: "PC" }).returning(); ids.branch = branch.id;
       const [role] = await testDb.insert(roles).values({ orgId: org.id, name: "Boss" }).returning();
-      const { permissions, rolePermissions } = await import("@/db/schema");
+      const { permissions, rolePermissions } = await import("@/backend/db/schema");
       const keys = ["purchasing.view", "purchasing.receive", "purchasing.pay", "inventory.manage_items"];
       await testDb.insert(permissions).values(keys.map((k) => ({ key: k, description: k }))).onConflictDoNothing();
       await testDb.insert(rolePermissions).values(keys.map((k) => ({ roleId: role.id, permissionKey: k })));
@@ -209,7 +209,7 @@ describe("review #4: purchasing concurrency (committed data)", () => {
         await tx.delete(stockLevels).where(eq(stockLevels.branchId, ids.branch));
         await tx.delete(auditLog).where(eq(auditLog.orgId, ids.org));
         await tx.delete(userBranchRoles).where(eq(userBranchRoles.branchId, ids.branch));
-        const { account, session, user, rolePermissions } = await import("@/db/schema");
+        const { account, session, user, rolePermissions } = await import("@/backend/db/schema");
         if (ids.users.length) {
           // FKs are off during cleanup (replica mode), so remove auth rows explicitly.
           await tx.delete(session).where(inArray(session.userId, ids.users));

@@ -1,7 +1,7 @@
 "use client";
 
 import { Download } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/frontend/components/ui/button";
 import { downloadCsv, toCsv } from "@/lib/csv";
 import type { AgingBuckets } from "@/lib/domain/aging";
 

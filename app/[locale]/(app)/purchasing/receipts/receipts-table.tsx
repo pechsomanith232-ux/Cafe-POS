@@ -2,11 +2,11 @@
 
 import type { ColumnDef } from "@tanstack/react-table";
 import { Link } from "@/i18n/navigation";
-import { DataTable } from "@/components/shared/data-table";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { DataTable } from "@/frontend/components/shared/data-table";
+import { Badge } from "@/frontend/components/ui/badge";
+import { Button } from "@/frontend/components/ui/button";
 import { usd } from "@/lib/format";
-import type { ReceiptRow } from "@/lib/queries/purchasing";
+import type { ReceiptRow } from "@/backend/queries/purchasing";
 
 const label = (n: number) => `GR-${String(n).padStart(6, "0")}`;
 const PAY: Record<string, string> = { unpaid: "Unpaid", partial: "Part paid", paid: "Paid" };

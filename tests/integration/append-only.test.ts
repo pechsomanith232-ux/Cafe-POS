@@ -1,6 +1,6 @@
 import { eq, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
-import { auditLog, organizations } from "@/db/schema";
+import { auditLog, organizations } from "@/backend/db/schema";
 import { closeTestDb, dbErrorMessage, withRollback } from "./helpers/db";
 
 afterAll(closeTestDb);

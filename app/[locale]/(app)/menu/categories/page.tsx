@@ -1,8 +1,8 @@
-import { AccessDenied } from "@/components/shared/access-denied";
-import { PageHeader } from "@/components/shared/page-header";
-import { getContext } from "@/lib/context";
-import { canManageMenu, canViewMenu } from "@/lib/menu-access";
-import { listMenuCategories } from "@/lib/queries/menu";
+import { AccessDenied } from "@/frontend/components/shared/access-denied";
+import { PageHeader } from "@/frontend/components/shared/page-header";
+import { getContext } from "@/backend/context";
+import { canManageMenu, canViewMenu } from "@/backend/menu-access";
+import { listMenuCategories } from "@/backend/queries/menu";
 import { CategoriesTable } from "./categories-table";
 import type { Locale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { visibleNav } from "@/lib/nav";
-import type { AppContext } from "@/lib/permissions";
+import type { AppContext } from "@/backend/permissions";
 
 function ctxWith(perms: string[]): AppContext {
   return {

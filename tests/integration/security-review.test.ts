@@ -1,11 +1,11 @@
 import { and, eq } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
-import { auditLog, roles, user, userBranchRoles } from "@/db/schema";
+import { auditLog, roles, user, userBranchRoles } from "@/backend/db/schema";
 import { ValidationError } from "@/lib/errors";
-import { ForbiddenError } from "@/lib/permissions";
-import { listAudit, listUsers } from "@/lib/queries/settings";
-import { writeAudit } from "@/lib/services/audit";
-import { createRole, deleteRole, updateRole } from "@/lib/services/roles";
+import { ForbiddenError } from "@/backend/permissions";
+import { listAudit, listUsers } from "@/backend/queries/settings";
+import { writeAudit } from "@/backend/services/audit";
+import { createRole, deleteRole, updateRole } from "@/backend/services/roles";
 import {
   assignBranchRole,
   removeBranchRole,
@@ -13,7 +13,7 @@ import {
   setUserPassword,
   setUserPin,
   updateUserName,
-} from "@/lib/services/users";
+} from "@/backend/services/users";
 import { closeTestDb, withRollback, type TestTx } from "./helpers/db";
 import { createWorld } from "./helpers/fixtures";
 

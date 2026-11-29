@@ -1,16 +1,16 @@
 import { eq } from "drizzle-orm";
 import { Link } from "@/i18n/navigation";
-import { branches } from "@/db/schema";
-import { OpenShiftScreen } from "@/components/pos/shift-screens";
-import { PosScreen } from "@/components/pos/pos-screen";
+import { branches } from "@/backend/db/schema";
+import { OpenShiftScreen } from "@/frontend/components/pos/shift-screens";
+import { PosScreen } from "@/frontend/components/pos/pos-screen";
 import { readBranchSettings } from "@/lib/branch-settings";
-import { AccessDenied } from "@/components/shared/access-denied";
-import { Button } from "@/components/ui/button";
-import { getContext } from "@/lib/context";
-import { hasPermission, permissionLimit } from "@/lib/permissions";
-import { currentRate, getOpenShift, getPosMenu, listCurrencies, listDiningTables, listDiscountReasons, listOpenOrders, listRegisters } from "@/lib/queries/pos";
-import { listPaymentMethods } from "@/lib/queries/purchasing";
-import { getStorage } from "@/lib/storage";
+import { AccessDenied } from "@/frontend/components/shared/access-denied";
+import { Button } from "@/frontend/components/ui/button";
+import { getContext } from "@/backend/context";
+import { hasPermission, permissionLimit } from "@/backend/permissions";
+import { currentRate, getOpenShift, getPosMenu, listCurrencies, listDiningTables, listDiscountReasons, listOpenOrders, listRegisters } from "@/backend/queries/pos";
+import { listPaymentMethods } from "@/backend/queries/purchasing";
+import { getStorage } from "@/backend/storage";
 import type { Locale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 

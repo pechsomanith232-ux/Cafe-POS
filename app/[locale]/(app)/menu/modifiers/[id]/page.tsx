@@ -1,11 +1,11 @@
 import { notFound } from "next/navigation";
-import { AccessDenied } from "@/components/shared/access-denied";
-import { PageHeader } from "@/components/shared/page-header";
-import { ModifierGroupForm } from "@/components/menu/modifier-group-form";
-import { getContext } from "@/lib/context";
+import { AccessDenied } from "@/frontend/components/shared/access-denied";
+import { PageHeader } from "@/frontend/components/shared/page-header";
+import { ModifierGroupForm } from "@/frontend/components/menu/modifier-group-form";
+import { getContext } from "@/backend/context";
 import { NotFoundError } from "@/lib/errors";
-import { canManageMenu, canViewMenu } from "@/lib/menu-access";
-import { canSeeCost, getModifierGroup, listRecipeItems, recipeItemIds } from "@/lib/queries/menu";
+import { canManageMenu, canViewMenu } from "@/backend/menu-access";
+import { canSeeCost, getModifierGroup, listRecipeItems, recipeItemIds } from "@/backend/queries/menu";
 import type { Locale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 
