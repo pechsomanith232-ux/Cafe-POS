@@ -53,8 +53,10 @@ test("sidebar links keep the locale", async ({ page }) => {
 test("switching language keeps the page and query", async ({ page }) => {
   await signedInAt(page, "/en/inventory/movements?type=sale");
   await expect(page).toHaveURL(/:\d+\/en\/inventory\/movements\?type=sale$/);
-  await page.getByRole("button", { name: "Language" }).click();
-  await page.getByRole("menuitem", { name: "ខ្មែរ" }).click();
+  // The language choice lives in My profile → Preferences (opened from the sidebar footer).
+  await page.locator('aside button[aria-haspopup="dialog"]').click();
+  await page.getByRole("button", { name: "Preferences" }).click();
+  await page.getByRole("radio", { name: "ខ្មែរ" }).click();
   await expect(page).toHaveURL(/:\d+\/km\/inventory\/movements\?type=sale$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "km");
 });
