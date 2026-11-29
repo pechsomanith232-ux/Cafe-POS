@@ -1,5 +1,5 @@
 // Permission keys (plan §5.10, plus `purchasing.direct` from §4.9) and the
-// default role mapping used by `db/seed.ts`. Admins can change role
+// default role mapping used by `backend/db/seed.ts`. Admins can change role
 // permissions later in Settings → Roles.
 
 export const PERMISSIONS = {
