@@ -23,15 +23,21 @@ export default async function ReceiptPage({ params, searchParams }: PageProps<"/
   const k = (v: string) => (d.khrRate ? khr(cashDisplay(v, d.khrRate, "100")) : "");
   const when = o.paidAt ?? o.createdAt;
   const t = await getTranslations("Receipt");
+  const s = d.store;
+  const socials = [s.website, s.facebook && `Facebook: ${s.facebook}`, s.telegram && `Telegram: ${s.telegram}`].filter(Boolean) as string[];
   return (
     <main className="mx-auto w-[80mm] bg-white p-3 font-mono text-[12px] leading-snug text-black" data-testid="receipt">
       <AutoPrint enabled={sp.print === "1"} />
       {sp.reprint === "1" && <div className="mb-1 border border-black text-center font-bold">{t("reprint")}</div>}
       {d.refund && <div className="mb-1 border border-black text-center font-bold">{t("refundBanner")}</div>}
       <div className="text-center">
-        <div className="text-[15px] font-bold">{d.branch.name}</div>
-        {d.branch.address && <div>{d.branch.address}</div>}
-        {d.branch.phone && <div>{d.branch.phone}</div>}
+        {/* eslint-disable-next-line @next/next/no-img-element -- served by /api/uploads or the bucket */}
+        {s.logoUrl && <img src={s.logoUrl} alt="" className="mx-auto mb-1 max-h-[18mm] max-w-[40mm] object-contain grayscale" />}
+        <div className="text-[15px] font-bold">{s.name || d.branch.name}</div>
+        {s.name && s.name !== d.branch.name && <div>{d.branch.name}</div>}
+        {(d.branch.address || s.address) && <div className="whitespace-pre-line">{d.branch.address || s.address}</div>}
+        {(d.branch.phone || s.phone) && <div>{d.branch.phone || s.phone}</div>}
+        {s.email && <div>{s.email}</div>}
         {d.branch.header && <div className="whitespace-pre-line">{d.branch.header}</div>}
       </div>
       <div className="my-2 border-t border-dashed border-black" />
@@ -76,6 +82,14 @@ export default async function ReceiptPage({ params, searchParams }: PageProps<"/
       )}
       <div className="my-2 border-t border-dashed border-black" />
       <div className="whitespace-pre-line text-center">{d.branch.footer ?? t("thanks")}</div>
+      {socials.length > 0 && <div className="mt-1 text-center">{socials.map((x) => <div key={x}>{x}</div>)}</div>}
+      {s.paymentQrUrl && !d.refund && (
+        <div className="mt-2 text-center">
+          {s.paymentNote && <div>{s.paymentNote}</div>}
+          {/* eslint-disable-next-line @next/next/no-img-element -- served by /api/uploads or the bucket */}
+          <img src={s.paymentQrUrl} alt="" className="mx-auto mt-1 w-[36mm]" />
+        </div>
+      )}
     </main>
   );
 }

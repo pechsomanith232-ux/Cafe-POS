@@ -37,6 +37,7 @@ import { useState, useSyncExternalStore } from "react";
 import { Button } from "@/frontend/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/frontend/components/ui/sheet";
 import type { NavGroup, NavIcon } from "@/lib/nav";
+import type { StoreProfileView } from "@/lib/store-profile";
 import { cn } from "@/lib/utils";
 import { LowStockBadge } from "@/frontend/components/inventory/low-stock-badge";
 import { BranchSwitcher } from "./branch-switcher";
@@ -49,6 +50,9 @@ export type SidebarData = {
   /** ISO date the account was created. */
   memberSince: string | null;
   branchName: string;
+  store: StoreProfileView;
+  /** settings.manage at the active branch: may edit the store profile. */
+  canEditStore: boolean;
   branchId: string;
   branches: { id: string; code: string; name: string }[];
   groups: NavGroup[];
@@ -115,10 +119,15 @@ function NavContent({ data, onNavigate, collapsible = false }: { data: SidebarDa
   return (
     <div className={cn("flex h-full flex-col gap-4 p-3", c && "items-center px-2")} data-sidebar-collapsed={c ? "" : undefined}>
       <div className={cn("flex items-center gap-2 pt-1 font-semibold", !c && "px-2")}>
-        <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs">
-          <Coffee className="size-4" />
-        </span>
-        {!c && "Café POS"}
+        {data.store.logoUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element -- served by /api/uploads or the bucket
+          <img src={data.store.logoUrl} alt="" className="size-8 shrink-0 rounded-lg border bg-card object-cover" />
+        ) : (
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs">
+            <Coffee className="size-4" />
+          </span>
+        )}
+        {!c && <span className="min-w-0 truncate" title={data.store.name}>{data.store.name || "Café POS"}</span>}
       </div>
       {!c && <BranchSwitcher branchId={data.branchId} branches={data.branches} />}
       <nav className={cn("flex-1 overflow-y-auto", c ? "w-full space-y-3" : "space-y-5")}>
@@ -195,7 +204,7 @@ export function SidebarNav({ data, variant }: { data: SidebarData; variant: "des
           <NavContent data={data} onNavigate={() => setOpen(false)} />
         </SheetContent>
       </Sheet>
-      <span className="font-semibold">Café POS</span>
+      <span className="truncate font-semibold">{data.store.name || "Café POS"}</span>
     </div>
   );
 }
