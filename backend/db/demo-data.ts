@@ -13,6 +13,8 @@ import { buildContext } from "@/backend/context-builder";
 import { addDays, todayLocal } from "@/lib/dates";
 import { dec } from "@/lib/domain/money";
 import type { AppContext } from "@/backend/permissions";
+import type { Storage } from "@/backend/storage";
+import { addDemoImages } from "./demo-images";
 import { createBranch } from "@/backend/services/branches";
 import { currencyAt } from "@/backend/services/currency-rates";
 import { recordCustomerPayment, saveCustomer } from "@/backend/services/customers";
@@ -234,6 +236,8 @@ export type DemoOptions = {
   password: string;
   /** Manager PIN for approvals (default 1234). */
   pin?: string;
+  /** Where the demo product photos go (default: the app's storage). */
+  storage?: Storage;
 };
 
 /**
@@ -350,6 +354,7 @@ export async function seedDemo(db: Executor, opts: DemoOptions): Promise<{ order
       rank++;
     }
   }
+  await addDemoImages(owner, opts.storage);
   const totalWeight = sellables.reduce((a, s) => a + s.weight, 0);
   const pickSellable = () => {
     let r = rand() * totalWeight;

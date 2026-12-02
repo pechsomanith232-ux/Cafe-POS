@@ -14,6 +14,7 @@
     "db:migrate": "tsx backend/db/migrate.ts",
     "db:seed": "tsx backend/db/seed.ts",
     "db:seed:demo": "tsx backend/db/seed-demo.ts",
+    "db:seed:images": "tsx backend/db/seed-images.ts",
     "db:reset": "tsx backend/db/reset.ts",
     "test": "vitest run --project unit",
     "test:int": "vitest run --project integration",
