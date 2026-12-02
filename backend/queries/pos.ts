@@ -296,6 +296,8 @@ export async function getReceiptData(ctx: AppContext, orderId: string, opts: { r
   const order = await getOrder(ctx, orderId);
   const [branch] = await ctx.db.select().from(branches).where(eq(branches.id, order.branchId));
   const [cashier] = await ctx.db.select({ name: user.name }).from(user).where(eq(user.id, order.createdBy));
+  const { getStoreProfile } = await import("@/backend/services/store-profile");
+  const store = await getStoreProfile(ctx);
   const pays = await ctx.db.select({ p: payments, method: paymentMethods.name }).from(payments).innerJoin(paymentMethods, eq(paymentMethods.id, payments.methodId))
     .where(eq(payments.orderId, orderId)).orderBy(asc(payments.createdAt));
   const khrRate = pays.find((x) => x.p.currencyCode === "KHR" && !x.p.isRefund)?.p.rateUsed ?? (await currentRate(ctx, order.branchId, "KHR"));
@@ -308,7 +310,7 @@ export async function getReceiptData(ctx: AppContext, orderId: string, opts: { r
     }
   }
   return {
-    order, cashierName: cashier?.name ?? "",
+    order, cashierName: cashier?.name ?? "", store,
     branch: { name: branch.name, address: branch.address, phone: branch.phone, header: branch.receiptHeader, footer: branch.receiptFooter },
     payments: pays.filter((x) => !x.p.isRefund).map((x) => ({ ...x.p, method: x.method })),
     khrRate, refund,

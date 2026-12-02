@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Clock, GitBranch, KeyRound, Languages, Lock, LogOut, Mail, SlidersHorizontal, User } from "lucide-react";
+import { Check, Clock, GitBranch, KeyRound, Languages, Lock, LogOut, Mail, SlidersHorizontal, Store, User } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
@@ -16,12 +16,14 @@ import { routing } from "@/i18n/routing";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import type { SidebarData } from "./sidebar-nav";
+import { StoreProfileTab } from "./store-profile-tab";
 
 const TABS = [
   { key: "profile", icon: User },
   { key: "password", icon: Lock },
   { key: "pin", icon: KeyRound },
   { key: "preferences", icon: SlidersHorizontal },
+  { key: "store", icon: Store }, // owner only (settings.manage)
 ] as const;
 type TabKey = (typeof TABS)[number]["key"];
 
@@ -74,8 +76,8 @@ export function ProfileDialog({ data, compact }: { data: SidebarData; compact: b
         <div className="border-b px-6 py-4">
           <DialogTitle>{t("title")}</DialogTitle>
         </div>
-        <div className="grid min-h-0 overflow-y-auto md:grid-cols-[14rem_minmax(0,1fr)]">
-          <aside className="flex flex-col border-b bg-muted/30 md:border-r md:border-b-0">
+        <div className="grid min-h-0 overflow-y-auto md:h-[min(40rem,calc(90vh-4rem))] md:grid-cols-[14rem_minmax(0,1fr)] md:overflow-hidden">
+          <aside className="flex flex-col border-b bg-muted/30 md:overflow-y-auto md:border-r md:border-b-0">
             <div className="flex flex-col items-center gap-1.5 px-4 py-5 text-center">
               <Avatar name={data.userName} className="size-16 text-xl" />
               <div className="mt-1 font-medium">{data.userName}</div>
@@ -86,7 +88,7 @@ export function ProfileDialog({ data, compact }: { data: SidebarData; compact: b
               </div>
             </div>
             <nav className="grid gap-1 border-t p-3" aria-label={t("title")}>
-              {TABS.map(({ key, icon: Icon }) => (
+              {TABS.filter((x) => x.key !== "store" || data.canEditStore).map(({ key, icon: Icon }) => (
                 <button
                   key={key}
                   type="button"
@@ -107,11 +109,12 @@ export function ProfileDialog({ data, compact }: { data: SidebarData; compact: b
               </button>
             </div>
           </aside>
-          <section className="p-6">
+          <section className="p-6 md:overflow-y-auto">
             {tab === "profile" && <ProfileTab data={data} since={since} />}
             {tab === "password" && <TabBody title={t("password.title")} hint={t("password.hint")}><PasswordForm /></TabBody>}
             {tab === "pin" && <TabBody title={t("pin.title")} hint={t("pin.hint")}><PinForm /></TabBody>}
             {tab === "preferences" && <PreferencesTab />}
+            {tab === "store" && data.canEditStore && <StoreProfileTab store={data.store} />}
           </section>
         </div>
       </DialogContent>

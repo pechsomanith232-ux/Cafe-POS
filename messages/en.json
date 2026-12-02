@@ -512,7 +512,8 @@
       "profile": "Profile",
       "password": "Password",
       "pin": "Manager PIN",
-      "preferences": "Preferences"
+      "preferences": "Preferences",
+      "store": "Store profile"
     },
     "fullName": "Full name",
     "emailHint": "You sign in with this email. Ask an admin to change it.",
@@ -546,6 +547,33 @@
     "preferences": {
       "title": "Language",
       "hint": "The language the app is shown in on this device."
+    },
+    "store": {
+      "title": "Store profile",
+      "hint": "Your business's details. They appear in the sidebar and on every receipt.",
+      "logo": "Logo",
+      "logoHint": "Square works best. JPEG, PNG or WebP, up to 2 MB.",
+      "contact": "Contact",
+      "social": "Social & payment",
+      "fields": {
+        "name": "Store name",
+        "phone": "Phone",
+        "email": "Email",
+        "address": "Address",
+        "website": "Website",
+        "facebook": "Facebook",
+        "telegram": "Telegram",
+        "paymentNote": "Text above the QR"
+      },
+      "paymentQr": "Payment QR (KHQR / ABA)",
+      "paymentQrHint": "Printed at the bottom of receipts so customers can scan to pay.",
+      "paymentNotePlaceholder": "Scan to pay with KHQR",
+      "upload": "Upload",
+      "replace": "Replace",
+      "remove": "Remove",
+      "imageSaved": "Image saved.",
+      "save": "Save store profile",
+      "saved": "Store profile saved."
     }
   }
 }
