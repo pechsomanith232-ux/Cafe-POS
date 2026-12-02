@@ -1,7 +1,11 @@
 import { count, countDistinct, eq, sql } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 import { branches, items, orders, products, shifts, stockMovements } from "@/backend/db/schema";
+import { mkdtemp, readdir, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { seedDemo } from "@/backend/db/demo-data";
+import { localDriver } from "@/backend/storage";
 import { seedDatabase } from "@/backend/db/seed-data";
 import { closeTestDb, withRollback } from "./helpers/db";
 
@@ -11,7 +15,13 @@ describe("demo seed", () => {
   it("builds 2 branches, 60 items, 40 products and back-dated trading days", async () => {
     await withRollback(async (tx) => {
       await seedDatabase(tx, { orgName: "Demo", branch: { code: "B1", name: "Main" }, owner: { email: "owner@demo.local", password: "owner-pass-1", name: "Owner" } });
-      const result = await seedDemo(tx, { days: 3, password: "demo-pass-1" });
+      const dir = await mkdtemp(join(tmpdir(), "demo-img-"));
+      const result = await seedDemo(tx, { days: 3, password: "demo-pass-1", storage: localDriver(dir) });
+      // Every menu product gets its photo.
+      const noPhoto = await tx.select({ name: products.name }).from(products).where(sql`${products.imageKey} is null`);
+      expect(noPhoto).toEqual([]);
+      expect((await readdir(dir, { recursive: true })).filter((f) => String(f).endsWith(".jpg")).length).toBeGreaterThan(30);
+      await rm(dir, { recursive: true, force: true });
 
       const n = async (t: typeof items | typeof products | typeof branches) =>
         (await tx.select({ n: count() }).from(t))[0].n;
