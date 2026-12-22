@@ -8,13 +8,17 @@ import { hasPermission } from "@/backend/permissions";
 import { listReceipts } from "@/backend/queries/purchasing";
 import { ReceiptsTable } from "./receipts-table";
 import type { Locale } from "next-intl";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 
-export const metadata = { title: "Goods receipts · Café POS" };
+export async function generateMetadata({ params }: PageProps<"/[locale]/purchasing/receipts">) {
+  const t = await getTranslations({ locale: (await params).locale as Locale, namespace: "PurchaseReceipts" });
+  return { title: t("goodsReceipts") };
+}
 
 export default async function ReceiptsPage({ params, searchParams }: PageProps<"/[locale]/purchasing/receipts">) {
   const { locale } = await params;
   setRequestLocale(locale as Locale); // validated by app/[locale]/layout.tsx
+  const t = await getTranslations("PurchaseReceipts");
   const ctx = await getContext();
   if (!hasPermission(ctx, ctx.branchId, "purchasing.view")) return <AccessDenied permission="purchasing.view" />;
   const sp = await searchParams;
@@ -23,12 +27,12 @@ export default async function ReceiptsPage({ params, searchParams }: PageProps<"
   return (
     <>
       <PageHeader
-        title="Goods receipts"
-        description="Supplier invoices (credit) and pay-now purchases (direct) at this branch."
+        title={t("goodsReceipts")}
+        description={t("goodsHelp")}
         actions={
           <div className="flex gap-2">
-            {hasPermission(ctx, ctx.branchId, "purchasing.direct") && <Button asChild variant="outline"><Link href="/purchasing/receipts/new?type=direct">Quick purchase</Link></Button>}
-            {hasPermission(ctx, ctx.branchId, "purchasing.receive") && <Button asChild><Link href="/purchasing/receipts/new?type=credit"><Plus /> New receipt</Link></Button>}
+            {hasPermission(ctx, ctx.branchId, "purchasing.direct") && <Button asChild variant="outline"><Link href="/purchasing/receipts/new?type=direct">{t("quickPurchase")}</Link></Button>}
+            {hasPermission(ctx, ctx.branchId, "purchasing.receive") && <Button asChild><Link href="/purchasing/receipts/new?type=credit"><Plus /> {t("newReceipt")}</Link></Button>}
           </div>
         }
       />

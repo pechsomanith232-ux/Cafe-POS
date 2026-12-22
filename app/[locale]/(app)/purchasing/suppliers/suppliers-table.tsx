@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ColumnDef } from "@tanstack/react-table";
 import { Plus } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -11,43 +12,45 @@ import { Button } from "@/frontend/components/ui/button";
 import { usd } from "@/lib/format";
 import type { SupplierRow } from "@/backend/queries/purchasing";
 
-const columns: ColumnDef<SupplierRow, unknown>[] = [
-  {
-    accessorKey: "name",
-    header: "Supplier",
-    cell: ({ row }) => (
-      <Link className="font-medium hover:underline" href={`/purchasing/suppliers/${row.original.id}`}>
-        {row.original.name} {!row.original.isActive && <Badge variant="outline">Inactive</Badge>}
-      </Link>
-    ),
-  },
-  { accessorKey: "contactName", header: "Contact", cell: ({ getValue }) => (getValue() as string) ?? "—" },
-  { accessorKey: "phone", header: "Phone", cell: ({ getValue }) => (getValue() as string) ?? "—" },
-  { accessorKey: "paymentTermsDays", header: "Terms", cell: ({ getValue }) => `${getValue()} days` },
-  { id: "owed", header: "Owed", accessorFn: (r) => Number(r.owed), cell: ({ row }) => usd(row.original.owed), meta: { className: "text-right" } },
-  { id: "credit", header: "Credit", accessorFn: (r) => Number(r.credit), cell: ({ row }) => (Number(row.original.credit) > 0 ? usd(row.original.credit) : "—"), meta: { className: "text-right" } },
-];
 
 export function SuppliersTable({ suppliers, canEdit, showInactive }: { suppliers: SupplierRow[]; canEdit: boolean; showInactive: boolean }) {
+  const t = useTranslations("PurchaseSuppliers");
+  const common = useTranslations("Common");
+  const columns: ColumnDef<SupplierRow, unknown>[] = [
+    {
+      accessorKey: "name",
+      header: t("supplier"),
+      cell: ({ row }) => (
+        <Link className="font-medium hover:underline" href={`/purchasing/suppliers/${row.original.id}`}>
+          {row.original.name} {!row.original.isActive && <Badge variant="outline">{t("inactive")}</Badge>}
+        </Link>
+      ),
+    },
+    { accessorKey: "contactName", header: t("contact"), cell: ({ getValue }) => (getValue() as string) ?? "—" },
+    { accessorKey: "phone", header: t("phone"), cell: ({ getValue }) => (getValue() as string) ?? "—" },
+    { accessorKey: "paymentTermsDays", header: t("terms"), cell: ({ getValue }) => t("days", { count: Number(getValue()) }) },
+    { id: "owed", header: t("owed"), accessorFn: (r) => Number(r.owed), cell: ({ row }) => usd(row.original.owed), meta: { className: "text-right" } },
+    { id: "credit", header: t("credit"), accessorFn: (r) => Number(r.credit), cell: ({ row }) => (Number(row.original.credit) > 0 ? usd(row.original.credit) : "—"), meta: { className: "text-right" } },
+  ];
   const [adding, setAdding] = useState(false);
   return (
     <>
       <DataTable
         columns={columns}
         data={suppliers}
-        searchPlaceholder="Search suppliers"
-        emptyText="No suppliers yet."
+        searchPlaceholder={common("searchSuppliers")}
+        emptyText={common("noSuppliers")}
         csv={{
           filename: "suppliers.csv",
           columns: [
-            { header: "Name", value: (r) => r.name }, { header: "Contact", value: (r) => r.contactName }, { header: "Phone", value: (r) => r.phone },
-            { header: "Email", value: (r) => r.email }, { header: "Terms (days)", value: (r) => r.paymentTermsDays }, { header: "Owed", value: (r) => r.owed }, { header: "Credit", value: (r) => r.credit },
+            { header: t("name"), value: (r) => r.name }, { header: t("contact"), value: (r) => r.contactName }, { header: t("phone"), value: (r) => r.phone },
+            { header: t("email"), value: (r) => r.email }, { header: t("termsDays"), value: (r) => r.paymentTermsDays }, { header: t("owed"), value: (r) => r.owed }, { header: t("credit"), value: (r) => r.credit },
           ],
         }}
         toolbar={
           <>
-            <Button asChild variant="ghost"><Link href={showInactive ? "/purchasing/suppliers" : "/purchasing/suppliers?show=all"}>{showInactive ? "Hide inactive" : "Show inactive"}</Link></Button>
-            {canEdit && <Button onClick={() => setAdding(true)}><Plus /> New supplier</Button>}
+            <Button asChild variant="ghost"><Link href={showInactive ? "/purchasing/suppliers" : "/purchasing/suppliers?show=all"}>{showInactive ? t("hide") : t("showInactive")}</Link></Button>
+            {canEdit && <Button onClick={() => setAdding(true)}><Plus /> {common("newSupplier")}</Button>}
           </>
         }
       />

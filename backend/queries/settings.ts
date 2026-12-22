@@ -77,6 +77,7 @@ export async function listUsers(ctx: AppContext) {
       userId: user.id,
       name: user.name,
       email: user.email,
+      username: profiles.username,
       isActive: profiles.isActive,
       hasPin: sql<boolean>`${profiles.pinHash} is not null`,
     })

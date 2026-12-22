@@ -1,3 +1,5 @@
+import type { ADJUSTMENT_REASONS } from "@/lib/validators/inventory";
+type AdjustmentReason = typeof ADJUSTMENT_REASONS[number];
 import { notFound } from "next/navigation";
 import { AccessDenied } from "@/frontend/components/shared/access-denied";
 import { PageHeader } from "@/frontend/components/shared/page-header";
@@ -7,16 +9,17 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { getContext } from "@/backend/context";
 import { dec } from "@/lib/domain/money";
 import { NotFoundError } from "@/lib/errors";
-import { fmtDateTime, num, REASON_LABELS, usd } from "@/lib/format";
+import { fmtDateTime, num, usd } from "@/lib/format";
 import { ForbiddenError, hasPermission } from "@/backend/permissions";
 import { getAdjustment, listItemOptions } from "@/backend/queries/inventory";
 import type { Locale } from "next-intl";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 
 
 export default async function AdjustmentPage({ params }: PageProps<"/[locale]/inventory/adjustments/[id]">) {
   const { id, locale } = await params;
   setRequestLocale(locale as Locale); // validated by app/[locale]/layout.tsx
+  const tr = await getTranslations("Inventory");
   const ctx = await getContext();
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const adj = await getAdjustment(ctx, id).catch((err) => {
@@ -52,7 +55,7 @@ export default async function AdjustmentPage({ params }: PageProps<"/[locale]/in
     };
     return (
       <>
-        <PageHeader title="Draft adjustment" description="Nothing has changed in stock yet. Post it to apply." />
+        <PageHeader title={tr("draftAdjustment")} description={tr("draftHelp")} />
         <div className="max-w-5xl"><AdjustmentEditor branchId={adj.branchId} items={items} draft={draft} /></div>
       </>
     );
@@ -61,18 +64,18 @@ export default async function AdjustmentPage({ params }: PageProps<"/[locale]/in
   return (
     <>
       <PageHeader
-        title={`Adjustment · ${REASON_LABELS[adj.reasonCode] ?? adj.reasonCode}`}
-        description={`Posted ${adj.postedAt ? fmtDateTime(adj.postedAt) : ""}${adj.note ? ` — ${adj.note}` : ""}`}
-        actions={<Badge variant="secondary">Posted</Badge>}
+        title={`${tr("adjustment")} · ${tr(adj.reasonCode as AdjustmentReason)}`}
+        description={`${tr("posted")} ${adj.postedAt ? fmtDateTime(adj.postedAt) : ""}${adj.note ? ` — ${adj.note}` : ""}`}
+        actions={<Badge variant="secondary">{tr("posted")}</Badge>}
       />
       <div className="max-w-3xl rounded-md border">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Item</TableHead>
-              <TableHead className="text-right">Entered</TableHead>
-              <TableHead className="text-right">In base unit</TableHead>
-              {showCost && <TableHead className="text-right">Cost given</TableHead>}
+              <TableHead>{tr("item")}</TableHead>
+              <TableHead className="text-right">{tr("entered")}</TableHead>
+              <TableHead className="text-right">{tr("inBase")}</TableHead>
+              {showCost && <TableHead className="text-right">{tr("costGiven")}</TableHead>}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -87,7 +90,7 @@ export default async function AdjustmentPage({ params }: PageProps<"/[locale]/in
           </TableBody>
         </Table>
       </div>
-      <p className="mt-3 text-sm text-muted-foreground">Posted adjustments can&apos;t be changed. To correct one, post a new adjustment.</p>
+      <p className="mt-3 text-sm text-muted-foreground">{tr("postedHelp")}</p>
     </>
   );
 }

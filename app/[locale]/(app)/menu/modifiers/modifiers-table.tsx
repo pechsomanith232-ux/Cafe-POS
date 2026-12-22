@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ColumnDef } from "@tanstack/react-table";
 import { Plus } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -24,12 +25,13 @@ const columns: ColumnDef<ModifierGroupRow, unknown>[] = [
 ];
 
 export function ModifiersTable({ rows, canEdit, showInactive }: { rows: ModifierGroupRow[]; canEdit: boolean; showInactive: boolean }) {
+  const common = useTranslations("Common");
   return (
     <DataTable
       columns={columns}
       data={rows}
-      searchPlaceholder="Search modifier groups"
-      emptyText="No modifier groups yet."
+      searchPlaceholder={common("searchModifiers")}
+      emptyText={common("noModifiers")}
       csv={{
         filename: "modifier-groups.csv",
         columns: [

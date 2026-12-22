@@ -12,11 +12,12 @@ import { getItemSale, listMenuCategories } from "@/backend/queries/menu";
 import { ItemSaleCard } from "@/frontend/components/inventory/item-sale-card";
 import { BranchStock } from "./branch-stock";
 import type { Locale } from "next-intl";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 
 export default async function ItemPage({ params }: PageProps<"/[locale]/inventory/items/[id]">) {
   const { id, locale } = await params;
   setRequestLocale(locale as Locale); // validated by app/[locale]/layout.tsx
+  const tr = await getTranslations("Inventory");
   const ctx = await getContext();
   if (!hasPermission(ctx, ctx.branchId, "inventory.view")) return <AccessDenied permission="inventory.view" />;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
@@ -34,8 +35,8 @@ export default async function ItemPage({ params }: PageProps<"/[locale]/inventor
     <>
       <PageHeader
         title={item.name}
-        description={`Stock kept in ${item.baseUnit}${item.sku ? ` · SKU ${item.sku}` : ""}`}
-        actions={<Button asChild variant="outline"><Link href={`/inventory/movements?item=${item.id}`}>Movement history</Link></Button>}
+        description={tr("kept", { unit: item.baseUnit }) + (item.sku ? ` · SKU ${item.sku}` : "")}
+        actions={<Button asChild variant="outline"><Link href={`/inventory/movements?item=${item.id}`}>{tr("history")}</Link></Button>}
       />
       <div className="grid max-w-5xl gap-6">
         <BranchStock item={item} />

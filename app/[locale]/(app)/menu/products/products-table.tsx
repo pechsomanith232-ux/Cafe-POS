@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ColumnDef } from "@tanstack/react-table";
 import { ImageIcon, Plus } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -48,12 +49,13 @@ const columns: ColumnDef<Row, unknown>[] = [
 ];
 
 export function ProductsTable({ rows, canEdit }: { rows: Row[]; canEdit: boolean }) {
+  const common = useTranslations("Common");
   return (
     <DataTable
       columns={columns}
       data={rows}
-      searchPlaceholder="Search products"
-      emptyText="No products yet."
+      searchPlaceholder={common("searchProducts")}
+      emptyText={common("noProducts")}
       csv={{
         filename: "products.csv",
         columns: [

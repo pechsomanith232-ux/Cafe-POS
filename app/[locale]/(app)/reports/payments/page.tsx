@@ -6,13 +6,14 @@ import { getContext } from "@/backend/context";
 import { salesByPayment } from "@/backend/queries/reports/sales";
 import { filterProps, readReportFilter } from "@/backend/reports/filters";
 import type { Locale } from "next-intl";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 
 export const metadata = { title: "Payments & currency · Café POS" };
 
 export default async function PaymentsReportPage({ params, searchParams }: PageProps<"/[locale]/reports/payments">) {
   const { locale } = await params;
   setRequestLocale(locale as Locale); // validated by app/[locale]/layout.tsx
+  const common = await getTranslations("Common");
   const ctx = await getContext();
   const f = readReportFilter(ctx, await searchParams, "reports.sales");
   if (!f.branches.length) return <AccessDenied permission="reports.sales" />;
@@ -24,7 +25,7 @@ export default async function PaymentsReportPage({ params, searchParams }: PageP
       <ReportFilters {...filterProps(f)} />
       <h2 className="mb-2 font-medium">Cash by currency</h2>
       <p className="mb-2 text-sm text-muted-foreground">Received − change given − refunds paid out = net cash from sales. Customer payments, pay-ins/outs and drawer purchases are on the shift report.</p>
-      <ReportTable filename={`cash-by-currency-${f.from}-${f.to}.csv`} data={p.cash} emptyText="No cash in this period." columns={[
+      <ReportTable filename={`cash-by-currency-${f.from}-${f.to}.csv`} data={p.cash} emptyText={common("noCash")} columns={[
         { key: "currency", header: "Currency" },
         { key: "received", header: "Received", kind: "qty" },
         { key: "change", header: "Change given", kind: "qty" },

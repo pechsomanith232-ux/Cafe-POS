@@ -56,6 +56,7 @@ export const profiles = pgTable("profiles", {
   orgId: uuid("org_id")
     .notNull()
     .references(() => organizations.id),
+  username: text("username").notNull().unique(),
   fullName: text("full_name").notNull(),
   pinHash: text("pin_hash"),
   isActive: boolean("is_active").notNull().default(true),

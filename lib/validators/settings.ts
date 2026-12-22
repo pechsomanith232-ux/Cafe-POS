@@ -34,6 +34,7 @@ export const password = z.string().min(8, "Password must be at least 8 character
 export const pin = z.string().regex(/^\d{4,6}$/, "PIN must be 4–6 digits");
 
 export const createUserInput = z.object({
+  username: z.string().trim().toLowerCase().max(64).regex(/^[a-z0-9_.+-]*$/).optional(),
   email: z.email("Enter a valid email").trim().toLowerCase(),
   name: z.string().trim().min(1, "Name is required").max(100),
   password,

@@ -6,6 +6,7 @@ import { seedDatabase } from "@/backend/db/seed-data";
 import { buildContext } from "@/backend/context-builder";
 import { createItem, setOpeningStock } from "@/backend/services/inventory";
 import { saveProduct } from "@/backend/services/menu";
+import { createBranch } from "@/backend/services/branches";
 import { setUserPin } from "@/backend/services/users";
 import resetTestDatabase from "../integration/global-setup";
 import { getTestDatabaseUrl } from "../integration/test-db-url";
@@ -22,6 +23,7 @@ export default async function setup() {
       const [{ userId }] = await tx.select().from(userBranchRoles).where(eq(userBranchRoles.branchId, branch.id));
       const owner = await buildContext(tx, { userId, requestedBranchId: branch.id });
       await setUserPin(owner, userId, PIN);
+      await createBranch(owner, { code: "B2", name: "Second" });
       const milk = await createItem(owner, { name: "Fresh Milk", baseUnitCode: "ml", units: [] });
       await setOpeningStock(owner, { branchId: branch.id, itemId: milk.id, unitKey: "base", qty: "10000", unitCost: "0.0015" });
       await saveProduct(owner, null, {

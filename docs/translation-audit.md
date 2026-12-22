@@ -1,0 +1,64 @@
+# English and Khmer form review
+
+The login form, staff account editor and manager PIN dialog use messages in
+`messages/en.json` and `messages/km.json`. Some errors returned directly by
+server actions can still appear in English.
+
+## Phase 0 verification
+
+- Checked Customers and Purchasing → Suppliers under both /en and /km at 1280 × 800 and 390 × 844 in Edge. Search with no matches, add dialogs, Save, Cancel, Close and the offline alert passed. The narrow run passed after starting with a fresh test build cache.
+- All 10 localization browser tests, 6 translation unit checks and TypeScript passed. The Next.js development server warned about runtime data during prerendering at NextIntlClientProvider. ESLint warned about React Compiler compatibility with TanStack Table.
+- Shared table defaults and caller-supplied search and empty-state labels now have translations. Module-specific columns, dialog fields, validation errors and CSV headings remain in the queue below.
+
+## Phase 0 terminology
+
+Use these working terms when translating the next modules. Review them in
+context with a fluent Khmer speaker during the final review.
+
+| English | Khmer | Context |
+| --- | --- | --- |
+| Stock | ស្តុក | Quantity on hand |
+| Unit | ឯកតា | Measurement or packaging |
+| Goods receipt | បង្កាន់ដៃទទួលទំនិញ | Receiving goods from a supplier |
+| Sales receipt | វិក្កយបត្រលក់ | Printed for the customer |
+| Supplier return | ការប្រគល់ទំនិញទៅអ្នកផ្គត់ផ្គង់វិញ | Goods sent back |
+| Refund | ការសងប្រាក់វិញ | Money returned to a customer |
+| Outstanding balance | សមតុល្យមិនទាន់ទូទាត់ | Specify who owes whom |
+| Customer owes | ប្រាក់ដែលអតិថិជនជំពាក់ | Receivable |
+| Owed to supplier | ប្រាក់ជំពាក់អ្នកផ្គត់ផ្គង់ | Payable |
+| Payment | ការទូទាត់ប្រាក់ | Money paid or received |
+
+## Phase 1 inventory verification
+
+- Added 215 English and Khmer messages covering stock items, categories, packaging, reorder levels, stock movements, adjustments, counts and branch transfers. CSV headings and built-in movement labels follow the current language.
+- In Edge, tested a zero conversion factor and its correction at 390 × 844. On desktop, confirmed the same 50 ml in both locales, posted a count of 45 ml, sent and received 5 ml, and verified branch balances of 40 ml and 5 ml. Checked the movement history and adjustment reason in Khmer.
+- TypeScript, inventory lint, six translation unit checks, the inventory workflow and ten existing language checks passed. The development prerender warning from Phase 0 remains.
+- Unknown inventory errors use a general Khmer message. Some service errors are matched by English wording until stable error codes are available. Historical notes, product names and custom units retain their original text. The glossary still needs a fluent review.
+
+## Phase 2 Purchasing
+
+Supplier forms, receiving, direct purchases, returns, payments, supplier
+statements and overdue balances use English and Khmer labels. Supplier names,
+custom method names and stored notes retain their original text. Unknown
+server errors use a general Khmer message. The existing Next.js development
+prerender warnings can still appear on session-dependent pages.
+
+The Edge test created a supplier and posted a $20 credit purchase at 390 × 844.
+It verified the Khmer over-return error, posted a $4 return and recorded a $5
+payment. Both locales showed $11 due. TypeScript, Purchasing lint, six translation
+unit tests and 14 Purchasing integration tests passed.
+
+## Remaining English text
+
+This source review covers visible labels, placeholders and actions. It does
+not cover every runtime error, user-entered value or generated report.
+
+| Area | Forms to check in Khmer | Source files |
+| --- | --- | --- |
+| Menu | Products, recipes, modifiers, ingredient search, categories | `product-form.tsx`, `recipe-editor.tsx`, `modifier-group-form.tsx`, `item-picker.tsx`, `categories-table.tsx` |
+| Customers | Customer details and payment collection | `customer-dialog.tsx`, `receive-payment.tsx` |
+| Settings | Branches, roles and POS settings | `branches-manager.tsx`, `roles-manager.tsx`, `pos-settings.tsx` |
+| POS and reports | Order estimate and report filters | `order-tools.tsx`, `report-filters.tsx` |
+
+To check a form, open it in Khmer, submit empty and invalid values, and
+check labels, hints, errors, accessible names and confirmation messages.

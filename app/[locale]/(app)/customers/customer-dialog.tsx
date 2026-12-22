@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -14,6 +15,7 @@ import { saveCustomerAction } from "./actions";
 type C = { id: string; name: string; phone: string | null; creditLimit: string | null; note: string | null; isActive: boolean };
 
 export function CustomerDialog({ customer, onClose }: { customer: C | null; onClose: () => void }) {
+  const common = useTranslations("Common");
   const router = useRouter();
   const [pending, start] = useTransition();
   const [name, setName] = useState(customer?.name ?? "");
@@ -32,7 +34,7 @@ export function CustomerDialog({ customer, onClose }: { customer: C | null; onCl
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{customer ? `Edit ${customer.name}` : "New customer"}</DialogTitle>
+          <DialogTitle>{customer ? `Edit ${customer.name}` : common("newCustomer")}</DialogTitle>
           <DialogDescription>Give a credit limit to let the POS charge orders to this customer&apos;s account.</DialogDescription>
         </DialogHeader>
         <div className="grid gap-3">
@@ -44,7 +46,7 @@ export function CustomerDialog({ customer, onClose }: { customer: C | null; onCl
           <Field label="Note"><Input value={note} onChange={(e) => setNote(e.target.value)} /></Field>
           {customer && <div className="flex items-center gap-3"><Switch id="cust-active" checked={isActive} onCheckedChange={setIsActive} /><Label htmlFor="cust-active">Active</Label></div>}
         </div>
-        <DialogFooter><Button variant="outline" onClick={onClose}>Cancel</Button><Button onClick={save} disabled={pending}>Save</Button></DialogFooter>
+        <DialogFooter><Button variant="outline" onClick={onClose}>{common("cancel")}</Button><Button onClick={save} disabled={pending}>{common("save")}</Button></DialogFooter>
       </DialogContent>
     </Dialog>
   );

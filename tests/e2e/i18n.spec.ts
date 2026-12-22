@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import en from "../../messages/en.json";
 import km from "../../messages/km.json";
 import { OWNER } from "./fixtures";
 
@@ -22,6 +23,23 @@ test("/ goes to the English login when signed out", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveURL(/:\d+\/en\/login(\?|$)/);
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
+});
+
+test("Khmer login validates locally and accepts a username", async ({ page }) => {
+  await page.goto("/km/login");
+  await page.waitForLoadState("networkidle");
+  const submit = page.locator('button[type="submit"]');
+  await submit.click();
+  await expect(page.getByText(km.Login.errors.identifierRequired)).toBeVisible();
+  await page.getByLabel(km.Login.email).fill(" OWNER ");
+  await submit.click();
+  await expect(page.getByText(km.Login.errors.passwordRequired)).toBeVisible();
+  await page.locator("#password").fill("incorrect");
+  await submit.click();
+  await expect(page.getByText(km.Login.errors.wrongCredentials)).toBeVisible();
+  await page.locator("#password").fill(OWNER.password);
+  await submit.click();
+  await expect(page).toHaveURL(/\/km\/dashboard/, { timeout: 60_000 });
 });
 
 test("Khmer login page", async ({ page }) => {
@@ -77,3 +95,28 @@ test("the POS opens in Khmer", async ({ page }) => {
   await expect(page.getByRole("button", { name: km.Pos.shift.open })).toBeVisible();
   await expect(page.getByLabel(km.Pos.shift.floatAria.replace("{currency}", "USD"))).toBeVisible();
 });
+
+for (const [locale, labels] of [["en", en.Common], ["km", km.Common]] as const) {
+  test(`shared tables and dialogs in ${locale}`, async ({ page, context }) => {
+    await signedInAt(page, `/${locale}/customers`);
+    for (const [path, search, add] of [
+      ["customers", labels.searchCustomers, labels.newCustomer],
+      ["purchasing/suppliers", labels.searchSuppliers, labels.newSupplier],
+    ]) {
+      if (path !== "customers") await page.goto(`/${locale}/${path}`);
+      await page.waitForLoadState("networkidle");
+      await page.getByRole("textbox", { name: search }).fill("no-matching-record-9381");
+      await expect(page.getByText(labels.noResults)).toBeVisible();
+      await page.getByRole("button", { name: add }).click();
+      const dialog = page.getByRole("dialog");
+      await expect(dialog.getByRole("button", { name: labels.save })).toBeVisible();
+      await expect(dialog.getByRole("button", { name: labels.cancel })).toBeVisible();
+      await dialog.getByRole("button", { name: labels.close, exact: true }).click();
+      await expect(dialog).toBeHidden();
+    }
+    await context.setOffline(true);
+    await expect(page.getByText(labels.offline)).toBeVisible();
+    await context.setOffline(false);
+    await expect(page.getByText(labels.offline)).toBeHidden();
+  });
+}

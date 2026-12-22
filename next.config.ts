@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // Product images are uploaded through a server action (max 2 MB, plan §1).
   experimental: {
+    // Reusing the Windows dev cache can trigger continuous Fast Refresh reloads.
+    turbopackFileSystemCacheForDev: process.platform !== "win32",
     serverActions: { bodySizeLimit: "3mb" },
     // Dev-only "instant navigation" checks: every page reads the login session first,
     // so validating all pages flags each one. Only segments that export `instant` are checked.

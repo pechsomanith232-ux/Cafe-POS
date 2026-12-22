@@ -11,7 +11,7 @@ import { account, profiles, user } from "@/backend/db/schema";
  */
 export async function insertAuthUser(
   tx: Executor,
-  input: { orgId: string; email: string; name: string; password: string },
+  input: { orgId: string; username?: string; email: string; name: string; password: string },
 ): Promise<string> {
   const userId = randomUUID();
   const email = input.email.trim().toLowerCase();
@@ -23,6 +23,7 @@ export async function insertAuthUser(
     providerId: "credential",
     password: await hashPassword(input.password),
   });
-  await tx.insert(profiles).values({ userId, orgId: input.orgId, fullName: input.name });
+  const username = input.username || email.split("@")[0];
+  await tx.insert(profiles).values({ username, userId, orgId: input.orgId, fullName: input.name });
   return userId;
 }
