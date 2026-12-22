@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Plus, Trash2 } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { useId, useState, useTransition } from "react";
@@ -33,6 +35,8 @@ export function ProductForm({
 }: {
   product?: ProductDetail; categories: MenuCategoryRow[]; groups: ModifierGroupRow[]; items: RecipeItem[]; showCost: boolean; canEdit: boolean;
 }) {
+  const t = useTranslations("MenuManagement");
+  const common = useTranslations("Common");
   const router = useRouter();
   const [pending, start] = useTransition();
   const uid = useId();
@@ -47,7 +51,7 @@ export function ProductForm({
     product?.variants.map((v) => ({
       key: v.id, id: v.id, name: v.name, price: String(Number(v.price)), sku: v.sku ?? "", deduct: toDeduct(v.deductStock), isDefault: v.isDefault,
       lines: linesFromRecipe(v.recipe, items),
-    })) ?? [blankVariant(true, "Regular")],
+    })) ?? [blankVariant(true, t("regular"))],
   );
   const updateVariant = (i: number, patch: Partial<VariantState>) => setVariants((vs) => vs.map((v, j) => (j === i ? { ...v, ...patch } : v)));
   const makeDefault = (i: number) => setVariants((vs) => vs.map((v, j) => ({ ...v, isDefault: j === i })));
@@ -57,17 +61,21 @@ export function ProductForm({
     return next;
   });
 
+  const snapshot = JSON.stringify([name, description, categoryId, station, deductStock, isActive, groupIds, variants]);
+  const [savedSnapshot, setSavedSnapshot] = useState(snapshot);
+
   const save = () =>
     start(async () => {
       const unpriced = variants.find((v) => !v.price.trim());
-      if (unpriced) return void toast.error(`Enter a price for ${unpriced.name || "every variant"} (0 for free).`);
+      if (unpriced) return void toast.error(t("enterPrice", { name: unpriced.name || t("everyVariant") }));
       const r = await saveProductAction(product?.id ?? null, {
         name, description, categoryId: categoryId || null, kitchenStation: station as "bar", deductStock, isActive,
         modifierGroupIds: groupIds,
         variants: variants.map((v) => ({ id: v.id, name: v.name, price: v.price.trim(), sku: v.sku, deductStock: fromDeduct(v.deduct), isDefault: v.isDefault, recipe: recipeInput(v.lines) })),
       });
       if (!r.ok) return void toast.error(r.error);
-      toast.success(product ? "Product saved." : "Product added.");
+      setSavedSnapshot(snapshot);
+      toast.success(product ? t("productSaved") : t("productAdded"));
       if (!product) router.push(`/menu/products/${r.data.id}`);
       router.refresh();
     });
@@ -75,49 +83,49 @@ export function ProductForm({
   return (
     <fieldset disabled={!canEdit || pending} className="grid gap-4">
       <Card>
-        <CardHeader><CardTitle>Details</CardTitle></CardHeader>
+        <CardHeader><CardTitle>{t("details")}</CardTitle></CardHeader>
         <CardContent className="grid gap-3 md:grid-cols-2">
-          <Field label="Name"><Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Latte" /></Field>
-          <Field label="Category">
+          <Field label={t("name")}><Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("latteExample")} /></Field>
+          <Field label={t("category")}>
             <Select value={categoryId || "none"} onValueChange={(v) => setCategoryId(v === "none" ? "" : v)}>
-              <SelectTrigger className="w-full" aria-label="Category"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="w-full" aria-label={t("category")}><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="none">No category</SelectItem>
+                <SelectItem value="none">{t("noCategory")}</SelectItem>
                 {categories.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
               </SelectContent>
             </Select>
           </Field>
-          <Field label="Kitchen station">
+          <Field label={t("kitchenStation")}>
             <Select value={station} onValueChange={setStation}>
-              <SelectTrigger className="w-full" aria-label="Kitchen station"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="w-full" aria-label={t("kitchenStation")}><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="bar">Bar</SelectItem>
-                <SelectItem value="kitchen">Kitchen</SelectItem>
-                <SelectItem value="none">None (no ticket)</SelectItem>
+                <SelectItem value="bar">{t("bar")}</SelectItem>
+                <SelectItem value="kitchen">{t("kitchen")}</SelectItem>
+                <SelectItem value="none">{t("noTicket")}</SelectItem>
               </SelectContent>
             </Select>
           </Field>
-          <Field label="Description"><Textarea rows={1} value={description} onChange={(e) => setDescription(e.target.value)} /></Field>
+          <Field label={t("description")}><Textarea rows={1} value={description} onChange={(e) => setDescription(e.target.value)} /></Field>
           <div className="flex items-center gap-3">
             <Switch id={`${uid}-deduct`} checked={deductStock} onCheckedChange={setDeductStock} />
-            <Label htmlFor={`${uid}-deduct`}>Deduct stock on sale</Label>
-            {!deductStock && <Badge variant="secondary">No stock deduction — the recipe is kept for cost</Badge>}
+            <Label htmlFor={`${uid}-deduct`}>{t("deductOnSale")}</Label>
+            {!deductStock && <Badge variant="secondary">{t("recipeOnly")}</Badge>}
           </div>
           <div className="flex items-center gap-3">
             <Switch id={`${uid}-active`} checked={isActive} onCheckedChange={setIsActive} />
-            <Label htmlFor={`${uid}-active`}>Active (shown on the POS)</Label>
+            <Label htmlFor={`${uid}-active`}>{t("shownOnPos")}</Label>
           </div>
         </CardContent>
       </Card>
 
       <Card>
-        <CardHeader><CardTitle>Modifier groups</CardTitle></CardHeader>
+        <CardHeader><CardTitle>{t("groups")}</CardTitle></CardHeader>
         <CardContent className="flex flex-wrap gap-4">
-          {groups.length === 0 && <p className="text-sm text-muted-foreground">No modifier groups yet — create them under Menu → Modifier groups.</p>}
+          {groups.length === 0 && <p className="text-sm text-muted-foreground">{t("noGroups")}</p>}
           {groups.map((g) => (
             <label key={g.id} className="flex items-center gap-2 text-sm">
               <Checkbox checked={groupIds.includes(g.id)} onCheckedChange={(c) => setGroupIds((ids) => (c ? [...ids, g.id] : ids.filter((x) => x !== g.id)))} />
-              {g.name} <span className="text-muted-foreground">({g.isRequired ? `choose ${g.minSelect === g.maxSelect ? g.minSelect : `${g.minSelect}–${g.maxSelect}`}` : `up to ${g.maxSelect}`})</span>
+              {g.name} <span className="text-muted-foreground">({g.isRequired ? t("chooseCount", { count: g.minSelect === g.maxSelect ? g.minSelect : `${g.minSelect}–${g.maxSelect}` }) : t("upTo", { count: g.maxSelect })})</span>
             </label>
           ))}
         </CardContent>
@@ -129,46 +137,47 @@ export function ProductForm({
         return (
           <Card key={v.key}>
             <CardHeader className="flex flex-row items-center justify-between gap-2">
-              <CardTitle>Variant: {v.name || "(unnamed)"} {v.isDefault && <Badge variant="outline">Default</Badge>}</CardTitle>
-              {showCost && <span className="text-sm">Price {usd(v.price || 0)} · Cost {usd(cost, 4)} · Margin <span className="font-medium">{margin === null ? "—" : `${margin}%`}</span></span>}
+              <CardTitle>{t("variantLabel")} {v.name || "(unnamed)"} {v.isDefault && <Badge variant="outline">{t("default")}</Badge>}</CardTitle>
+              {showCost && <span className="text-sm">{t("price")} {usd(v.price || 0)} · {t("cost")} {usd(cost, 4)} · {t("margin")} <span className="font-medium">{margin === null ? "—" : `${margin}%`}</span></span>}
             </CardHeader>
             <CardContent className="grid gap-4">
               <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-                <Field label="Name"><Input aria-label={`Variant ${i + 1} name`} value={v.name} onChange={(e) => updateVariant(i, { name: e.target.value })} placeholder="e.g. Large" /></Field>
-                <Field label="Price (USD)"><Input aria-label={`Variant ${i + 1} price`} inputMode="decimal" value={v.price} onChange={(e) => updateVariant(i, { price: e.target.value })} /></Field>
+                <Field label={t("name")}><Input aria-label={t("variantName", { number: i + 1 })} value={v.name} onChange={(e) => updateVariant(i, { name: e.target.value })} placeholder={t("largeExample")} /></Field>
+                <Field label={t("priceUsd")}><Input aria-label={t("variantPrice", { number: i + 1 })} inputMode="decimal" value={v.price} onChange={(e) => updateVariant(i, { price: e.target.value })} /></Field>
                 <Field label="SKU"><Input value={v.sku} onChange={(e) => updateVariant(i, { sku: e.target.value })} /></Field>
-                <Field label="Deduct stock">
+                <Field label={t("deductStock")}>
                   <Select value={v.deduct} onValueChange={(d) => updateVariant(i, { deduct: d as Deduct })}>
-                    <SelectTrigger className="w-full" aria-label={`Variant ${i + 1} deduct stock`}><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="w-full" aria-label={t("variantDeduct", { number: i + 1 })}><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="follow">Follow product ({deductStock ? "yes" : "no"})</SelectItem>
-                      <SelectItem value="yes">Yes</SelectItem>
-                      <SelectItem value="no">No</SelectItem>
+                      <SelectItem value="follow">{t("follow", { value: common(deductStock ? "yes" : "no") })}</SelectItem>
+                      <SelectItem value="yes">{common("yes")}</SelectItem>
+                      <SelectItem value="no">{common("no")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </Field>
                 <div className="flex items-end gap-2 pb-1">
                   <Button type="button" variant={v.isDefault ? "secondary" : "outline"} size="sm" onClick={() => makeDefault(i)} disabled={v.isDefault}>
-                    {v.isDefault ? "Default" : "Make default"}
+                    {v.isDefault ? t("default") : t("makeDefault")}
                   </Button>
                   {variants.length > 1 && (
-                    <Button type="button" variant="ghost" size="icon" aria-label={`Remove variant ${v.name}`} onClick={() => removeVariant(i)}><Trash2 /></Button>
+                    <Button type="button" variant="ghost" size="icon" aria-label={t("removeVariant", { name: v.name || t("variantNumber", { number: i + 1 }) })} onClick={() => removeVariant(i)}><Trash2 /></Button>
                   )}
                 </div>
               </div>
               <div className="grid gap-1.5">
-                <Label>Recipe (per 1 sold)</Label>
-                <RecipeEditor label={`Variant ${i + 1}`} items={items} lines={v.lines} onChange={(lines) => updateVariant(i, { lines })} showCost={showCost} disabled={!canEdit} />
+                <Label>{t("recipe")}</Label>
+                <RecipeEditor label={t("variantNumber", { number: i + 1 })} items={items} lines={v.lines} onChange={(lines) => updateVariant(i, { lines })} showCost={showCost} disabled={!canEdit} />
               </div>
             </CardContent>
           </Card>
         );
       })}
 
+      {canEdit && snapshot !== savedSnapshot && <p role="status" className="text-sm text-muted-foreground">{t("unsaved")}</p>}
       {canEdit && (
-        <div className="flex justify-between gap-2">
-          <Button type="button" variant="outline" onClick={() => setVariants((vs) => [...vs, blankVariant(vs.length === 0)])}><Plus /> Add variant</Button>
-          <Button type="button" onClick={save}>{pending ? "Saving…" : product ? "Save product" : "Create product"}</Button>
+        <div className="flex flex-wrap justify-between gap-2">
+          <Button type="button" variant="outline" onClick={() => setVariants((vs) => [...vs, blankVariant(vs.length === 0)])}><Plus /> {t("addVariant")}</Button>
+          <Button type="button" onClick={save}>{pending ? t("saving") : product ? t("saveProduct") : t("createProduct")}</Button>
         </div>
       )}
     </fieldset>

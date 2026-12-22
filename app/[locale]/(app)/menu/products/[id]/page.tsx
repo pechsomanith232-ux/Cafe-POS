@@ -10,11 +10,12 @@ import { canManageMenu, canViewMenu } from "@/backend/menu-access";
 import { canSeeCost, getModifierGroup, getProduct, listMenuCategories, listModifierGroups, listRecipeItems, recipeItemIds } from "@/backend/queries/menu";
 import { getStorage } from "@/backend/storage";
 import type { Locale } from "next-intl";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 
 export default async function ProductPage({ params }: PageProps<"/[locale]/menu/products/[id]">) {
   const { id, locale } = await params;
   setRequestLocale(locale as Locale); // validated by app/[locale]/layout.tsx
+  const t = await getTranslations("MenuManagement");
   const ctx = await getContext();
   if (!canViewMenu(ctx)) return <AccessDenied permission="menu.view" />;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
@@ -32,7 +33,7 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/menu/
   const branch = ctx.access.get(ctx.branchId)!;
   return (
     <>
-      <PageHeader title={product.name} description={showCost ? `Costs use average ingredient costs at ${branch.branchName}.` : undefined} />
+      <PageHeader title={product.name} description={showCost ? t("averageAt", { branch: branch.branchName }) : undefined} />
       <div className="grid gap-4">
         <div className="grid gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]">
           <ProductImageCard productId={product.id} imageUrl={imageUrl} canEdit={canEdit} />
@@ -42,8 +43,9 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/menu/
         {product.sourceItemId ? (
           // Item-managed (Sell on POS): price, unit and on/off live on the inventory item.
           <p className="rounded-lg border bg-card p-4 text-sm">
-            This product is sold straight from an inventory item. Change its price, unit and whether it&apos;s on sale from{" "}
-            <Link href={`/inventory/items/${product.sourceItemId}`} className="font-medium text-primary underline underline-offset-4">the item</Link>.
+            {t.rich("inventoryHelp", {
+              item: (chunks) => <Link href={`/inventory/items/${product.sourceItemId}`} className="font-medium text-primary underline underline-offset-4">{chunks}</Link>,
+            })}
           </p>
         ) : (
           <ProductForm key={product.updatedAt.toISOString()} product={product} categories={categories} groups={groups} items={items} showCost={showCost} canEdit={canEdit} />
