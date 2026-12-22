@@ -1,3 +1,4 @@
+import { paymentMethodLabel } from "@/lib/payment-method-label";
 import { Link } from "@/i18n/navigation";
 import { notFound } from "next/navigation";
 import { AccessDenied } from "@/frontend/components/shared/access-denied";
@@ -15,13 +16,15 @@ import { ForbiddenError, hasPermission } from "@/backend/permissions";
 import { getReceipt, listPaymentMethods, listPurchasableItems, listSupplierOptions } from "@/backend/queries/purchasing";
 import { ReturnDialog } from "./return-dialog";
 import type { Locale } from "next-intl";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 
 const label = (n: number) => `GR-${String(n).padStart(6, "0")}`;
 
 export default async function ReceiptPage({ params }: PageProps<"/[locale]/purchasing/receipts/[id]">) {
   const { id, locale } = await params;
   setRequestLocale(locale as Locale); // validated by app/[locale]/layout.tsx
+  const t = await getTranslations("PurchaseReceipts");
+  const methodsT = await getTranslations("PaymentMethods");
   const ctx = await getContext();
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const r = await getReceipt(ctx, id).catch((err) => {
@@ -38,7 +41,7 @@ export default async function ReceiptPage({ params }: PageProps<"/[locale]/purch
     const [items, suppliers] = await Promise.all([listPurchasableItems(ctx), listSupplierOptions(ctx)]);
     return (
       <>
-        <PageHeader title={`Draft ${label(r.number)}`} description="Nothing has changed in stock yet." />
+        <PageHeader title={t("draftNumber", { number: label(r.number) })} description={t("draftHelp")} />
         <ReceiptEditor
           type={r.purchaseType as "credit" | "direct"}
           branchId={r.branchId}
@@ -68,13 +71,13 @@ export default async function ReceiptPage({ params }: PageProps<"/[locale]/purch
     <>
       <PageHeader
         title={`${label(r.number)} · ${supplier}`}
-        description={`${r.purchaseType === "direct" ? "Direct purchase" : "Credit purchase"} · ${r.receiptDate}${r.supplierInvoiceNo ? ` · invoice ${r.supplierInvoiceNo}` : ""}${r.dueDate ? ` · due ${r.dueDate}` : ""}`}
+        description={`${r.purchaseType === "direct" ? t("directPurchase") : t("creditPurchase")} · ${r.receiptDate}${r.supplierInvoiceNo ? ` · ${t("invoiceNumber", { number: r.supplierInvoiceNo })}` : ""}${r.dueDate ? ` · ${t("dueOn", { date: r.dueDate })}` : ""}`}
         actions={
           <div className="flex items-center gap-2">
-            <Badge variant="secondary">{r.status === "posted" ? "Posted" : r.status}</Badge>
-            {r.status === "posted" && <Badge variant={r.paymentStatus === "paid" ? "secondary" : "default"}>{r.paymentStatus === "paid" ? "Paid" : `${usd(r.amountDue)} due`}</Badge>}
+            <Badge variant="secondary">{r.status === "posted" ? t("posted") : r.status}</Badge>
+            {r.status === "posted" && <Badge variant={r.paymentStatus === "paid" ? "secondary" : "default"}>{r.paymentStatus === "paid" ? t("paid") : t("dueSum", { amount: usd(r.amountDue) })}</Badge>}
             {r.status === "posted" && canEdit && <ReturnDialog receipt={r} methods={methods.filter((m) => m.type !== "account").map((m) => ({ id: m.id, name: m.name, type: m.type }))} today={todayLocal()} />}
-            {r.supplierId && <Link className="text-sm underline" href={`/purchasing/suppliers/${r.supplierId}`}>Supplier</Link>}
+            {r.supplierId && <Link className="text-sm underline" href={`/purchasing/suppliers/${r.supplierId}`}>{t("supplier")}</Link>}
           </div>
         }
       />
@@ -82,7 +85,7 @@ export default async function ReceiptPage({ params }: PageProps<"/[locale]/purch
         <div className="rounded-md border">
           <Table>
             <TableHeader>
-              <TableRow><TableHead>Item</TableHead><TableHead className="text-right">Qty</TableHead><TableHead className="text-right">Cost / unit</TableHead><TableHead className="text-right">Line</TableHead><TableHead className="text-right">+ Extra</TableHead><TableHead className="text-right">Landed</TableHead><TableHead className="text-right">Landed / base unit</TableHead><TableHead className="text-right">Returned</TableHead></TableRow>
+              <TableRow><TableHead>{t("item")}</TableHead><TableHead className="text-right">{t("qty")}</TableHead><TableHead className="text-right">{t("unitCost")}</TableHead><TableHead className="text-right">{t("line")}</TableHead><TableHead className="text-right">{t("extra")}</TableHead><TableHead className="text-right">{t("landed")}</TableHead><TableHead className="text-right">{t("landedUnit")}</TableHead><TableHead className="text-right">{t("returned")}</TableHead></TableRow>
             </TableHeader>
             <TableBody>
               {r.lines.map((l) => (
@@ -102,35 +105,35 @@ export default async function ReceiptPage({ params }: PageProps<"/[locale]/purch
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           <Card>
-            <CardHeader><CardTitle>Totals</CardTitle></CardHeader>
+            <CardHeader><CardTitle>{t("totals")}</CardTitle></CardHeader>
             <CardContent className="grid gap-1 text-sm">
-              <div className="flex justify-between"><span>Items</span><span>{usd(r.subtotal)}</span></div>
+              <div className="flex justify-between"><span>{t("items")}</span><span>{usd(r.subtotal)}</span></div>
               {r.extraCosts.map((e) => <div key={e.id} className="flex justify-between"><span>{e.description}</span><span>{usd(e.amount)}</span></div>)}
-              <div className="flex justify-between font-semibold"><span>Total</span><span>{usd(r.total)}</span></div>
-              {Number(r.returnedTotal) > 0 && <div className="flex justify-between"><span>Returned</span><span>{usd(r.returnedTotal)}</span></div>}
-              <div className="flex justify-between"><span>Paid / credited</span><span>{usd(r.amountPaid)}</span></div>
-              <div className="flex justify-between font-medium"><span>Still due</span><span>{usd(r.amountDue)}</span></div>
+              <div className="flex justify-between font-semibold"><span>{t("total")}</span><span>{usd(r.total)}</span></div>
+              {Number(r.returnedTotal) > 0 && <div className="flex justify-between"><span>{t("returned")}</span><span>{usd(r.returnedTotal)}</span></div>}
+              <div className="flex justify-between"><span>{t("paidCredited")}</span><span>{usd(r.amountPaid)}</span></div>
+              <div className="flex justify-between font-medium"><span>{t("stillDue")}</span><span>{usd(r.amountDue)}</span></div>
             </CardContent>
           </Card>
           <Card>
-            <CardHeader><CardTitle>Payments and returns</CardTitle></CardHeader>
+            <CardHeader><CardTitle>{t("paymentsReturns")}</CardTitle></CardHeader>
             <CardContent className="grid gap-1 text-sm">
               {r.allocations.map((a) => (
                 <div key={a.id} className="flex justify-between">
-                  <span>{a.paymentDate} · {a.kind === "return_credit" ? "Return credit" : (a.method ?? "Payment")}{a.currencyCode !== "USD" ? ` (${Number(a.amount).toLocaleString()} ${a.currencyCode})` : ""}</span>
+                  <span>{a.paymentDate} · {a.kind === "return_credit" ? t("returnCredit") : (a.method ? paymentMethodLabel(a.method, methodsT) : t("payment"))}{a.currencyCode !== "USD" ? ` (${Number(a.amount).toLocaleString()} ${a.currencyCode})` : ""}</span>
                   <span>{usd(a.amountBase)}</span>
                 </div>
               ))}
               {r.returns.map((x) => (
                 <div key={x.id} className="flex justify-between text-muted-foreground">
-                  <span>Return #{x.number} · {x.returnDate} · {x.reason}{x.refundAmount ? " (refunded)" : ""}</span><span>−{usd(x.total)}</span>
+                  <span>{t("returnNumber", { number: x.number })} · {x.returnDate} · {x.reason}{x.refundAmount ? t("refunded") : ""}</span><span>−{usd(x.total)}</span>
                 </div>
               ))}
-              {r.allocations.length === 0 && r.returns.length === 0 && <p className="text-muted-foreground">Nothing yet.</p>}
+              {r.allocations.length === 0 && r.returns.length === 0 && <p className="text-muted-foreground">{t("nothing")}</p>}
             </CardContent>
           </Card>
         </div>
-        {r.note && <p className="text-sm text-muted-foreground">Note: {r.note}</p>}
+        {r.note && <p className="text-sm text-muted-foreground">{t("note")} · {r.note}</p>}
       </div>
     </>
   );

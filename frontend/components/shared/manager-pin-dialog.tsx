@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Delete, KeyRound, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { listApproversAction } from "@/app/[locale]/(app)/settings/actions";
@@ -22,7 +24,7 @@ export function ManagerPinDialog({
   open,
   onOpenChange,
   permission,
-  title = "Manager approval",
+  title,
   description,
   onConfirm,
 }: {
@@ -33,6 +35,7 @@ export function ManagerPinDialog({
   description?: string;
   onConfirm: (approval: PinApproval) => Promise<ActionResult<unknown>>;
 }) {
+  const t = useTranslations("Staff");
   const [approvers, setApprovers] = useState<{ userId: string; name: string }[] | null>(null);
   const [approverId, setApproverId] = useState("");
   const [pin, setPin] = useState("");
@@ -76,7 +79,7 @@ export function ManagerPinDialog({
       <DialogContent className="sm:max-w-xs">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <KeyRound className="size-4" /> {title}
+            <KeyRound className="size-4" /> {title ?? t("approval")}
           </DialogTitle>
           {description && <DialogDescription>{description}</DialogDescription>}
         </DialogHeader>
@@ -89,13 +92,13 @@ export function ManagerPinDialog({
           <div className="flex justify-center py-6"><Loader2 className="animate-spin" /></div>
         ) : approvers.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            Nobody at this branch can approve this yet. A manager needs to set a PIN under My account.
+            {t("missing")}
           </p>
         ) : (
           <div className="grid gap-3">
             <Select value={approverId} onValueChange={setApproverId}>
-              <SelectTrigger className="w-full" aria-label="Approver">
-                <SelectValue placeholder="Who is approving?" />
+              <SelectTrigger className="w-full" aria-label={t("approver")}>
+                <SelectValue placeholder={t("who")} />
               </SelectTrigger>
               <SelectContent>
                 {approvers.map((a) => (
@@ -104,7 +107,7 @@ export function ManagerPinDialog({
               </SelectContent>
             </Select>
             <input
-              aria-label="PIN"
+              aria-label={t("pin")}
               className="h-12 rounded-md border text-center text-2xl tracking-[0.5em]"
               type="password"
               inputMode="numeric"
@@ -117,12 +120,12 @@ export function ManagerPinDialog({
               {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => (
                 <Button key={d} type="button" variant="outline" className="h-12 text-lg" onClick={() => press(d)}>{d}</Button>
               ))}
-              <Button type="button" variant="ghost" className="h-12" aria-label="Delete" onClick={() => setPin((p) => p.slice(0, -1))}>
+              <Button type="button" variant="ghost" className="h-12" aria-label={t("delete")} onClick={() => setPin((p) => p.slice(0, -1))}>
                 <Delete />
               </Button>
               <Button type="button" variant="outline" className="h-12 text-lg" onClick={() => press("0")}>0</Button>
               <Button type="button" className="h-12" disabled={busy || !approverId || pin.length < 4} onClick={submit}>
-                {busy ? <Loader2 className="animate-spin" /> : "OK"}
+                {busy ? <Loader2 className="animate-spin" /> : t("ok")}
               </Button>
             </div>
           </div>

@@ -5,13 +5,17 @@ import { hasPermission } from "@/backend/permissions";
 import { listRoles, listUsers } from "@/backend/queries/settings";
 import { UsersManager } from "./users-manager";
 import type { Locale } from "next-intl";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 
-export const metadata = { title: "Users · Café POS" };
+export async function generateMetadata({ params }: PageProps<"/[locale]/settings/users">) {
+  const t = await getTranslations({ locale: (await params).locale as Locale, namespace: "Staff" });
+  return { title: t("title") };
+}
 
 export default async function UsersPage({ params }: PageProps<"/[locale]/settings/users">) {
   const { locale } = await params;
   setRequestLocale(locale as Locale); // validated by app/[locale]/layout.tsx
+  const t = await getTranslations("Staff");
   const ctx = await getContext();
   if (!hasPermission(ctx, ctx.branchId, "users.manage")) return <AccessDenied permission="users.manage" />;
   const [users, roles] = await Promise.all([listUsers(ctx), listRoles(ctx)]);
@@ -20,7 +24,7 @@ export default async function UsersPage({ params }: PageProps<"/[locale]/setting
     .map((b) => ({ id: b.branchId, code: b.branchCode, name: b.branchName }));
   return (
     <>
-      <PageHeader title="Users" description="Staff accounts, their role at each branch, and PINs." />
+      <PageHeader title={t("title")} description={t("description")} />
       <UsersManager
         users={users}
         roles={roles.map((r) => ({ id: r.id, name: r.name }))}

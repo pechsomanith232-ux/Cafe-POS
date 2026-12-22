@@ -148,6 +148,13 @@
       "when": 1795417974701,
       "tag": "0020_item_sale",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797150639247,
+      "tag": "0021_staff_username",
+      "breakpoints": true
     }
   ]
 }

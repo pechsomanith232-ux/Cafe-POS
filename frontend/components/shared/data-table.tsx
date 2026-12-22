@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   flexRender,
   getCoreRowModel,
@@ -24,10 +25,10 @@ import { downloadCsv, toCsv, type CsvColumn } from "@/lib/csv";
 export function DataTable<T>({
   columns,
   data,
-  searchPlaceholder = "Search",
+  searchPlaceholder,
   csv,
   toolbar,
-  emptyText = "Nothing here yet.",
+  emptyText,
   pageSize = 50,
 }: {
   columns: ColumnDef<T, unknown>[];
@@ -41,6 +42,8 @@ export function DataTable<T>({
   // TanStack Table returns new functions each render, which the React Compiler
   // can't memoize safely, so this component opts out (known library limitation).
   "use no memo";
+  const common = useTranslations("Common");
+  const search = searchPlaceholder ?? common("search");
   const [sorting, setSorting] = useState<SortingState>([]);
   const [globalFilter, setGlobalFilter] = useState("");
   const table = useReactTable({
@@ -63,12 +66,12 @@ export function DataTable<T>({
       <div className="flex flex-wrap items-center gap-2 print:hidden">
         <div className="relative w-full max-w-xs">
           <Search className="absolute top-2.5 left-2.5 size-4 text-muted-foreground" />
-          <Input className="pl-8" placeholder={searchPlaceholder} value={globalFilter} onChange={(e) => setGlobalFilter(e.target.value)} />
+          <Input className="pl-8" aria-label={search} placeholder={search} value={globalFilter} onChange={(e) => setGlobalFilter(e.target.value)} />
         </div>
         {toolbar}
         {csv && (
           <Button variant="outline" className="ml-auto" onClick={() => downloadCsv(csv.filename, toCsv(filtered, csv.columns))}>
-            <Download /> CSV
+            <Download /> {common("exportCsv")}
           </Button>
         )}
       </div>
@@ -104,17 +107,17 @@ export function DataTable<T>({
             ))}
             {rows.length === 0 && (
               <TableRow>
-                <TableCell colSpan={columns.length} className="py-8 text-center text-muted-foreground">{emptyText}</TableCell>
+                <TableCell colSpan={columns.length} className="py-8 text-center text-muted-foreground">{globalFilter ? common("noResults") : emptyText ?? common("empty")}</TableCell>
               </TableRow>
             )}
           </TableBody>
         </Table>
       </div>
       {table.getPageCount() > 1 && (
-        <div className="flex items-center justify-end gap-2 text-sm print:hidden">
-          <span className="text-muted-foreground">Page {table.getState().pagination.pageIndex + 1} of {table.getPageCount()}</span>
-          <Button variant="outline" size="sm" onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()}>Previous</Button>
-          <Button variant="outline" size="sm" onClick={() => table.nextPage()} disabled={!table.getCanNextPage()}>Next</Button>
+        <div className="flex flex-wrap items-center justify-end gap-2 text-sm print:hidden">
+          <span className="text-muted-foreground">{common("page", { current: table.getState().pagination.pageIndex + 1, total: table.getPageCount() })}</span>
+          <Button variant="outline" size="sm" onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()}>{common("previous")}</Button>
+          <Button variant="outline" size="sm" onClick={() => table.nextPage()} disabled={!table.getCanNextPage()}>{common("next")}</Button>
         </div>
       )}
     </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ColumnDef } from "@tanstack/react-table";
 import { Pencil, Plus } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
@@ -54,6 +55,7 @@ function CategoryDialog({ category, onClose }: { category: MenuCategoryRow | nul
 }
 
 export function CategoriesTable({ rows, canEdit }: { rows: MenuCategoryRow[]; canEdit: boolean }) {
+  const common = useTranslations("Common");
   const [editing, setEditing] = useState<MenuCategoryRow | null | "new">(null);
   const columns: ColumnDef<MenuCategoryRow, unknown>[] = [
     {
@@ -78,8 +80,8 @@ export function CategoriesTable({ rows, canEdit }: { rows: MenuCategoryRow[]; ca
       <DataTable
         columns={columns}
         data={rows}
-        searchPlaceholder="Search categories"
-        emptyText="No menu categories yet."
+        searchPlaceholder={common("searchCategories")}
+        emptyText={common("noCategories")}
         csv={{ filename: "menu-categories.csv", columns: [{ header: "Category", value: (r) => r.name }, { header: "Sort", value: (r) => r.sortOrder }, { header: "Products", value: (r) => r.productCount }, { header: "Active", value: (r) => (r.isActive ? "yes" : "no") }] }}
         toolbar={canEdit && <Button onClick={() => setEditing("new")}><Plus /> New category</Button>}
       />

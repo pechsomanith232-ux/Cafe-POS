@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useRouter } from "@/i18n/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -16,6 +18,7 @@ type Count = Awaited<ReturnType<typeof getCount>>;
 type Entry = { qty: string; unitKey: string };
 
 export function CountSheet({ count }: { count: Count }) {
+  const tr = useTranslations("Inventory");
   const router = useRouter();
   const [pending, start] = useTransition();
   const [filter, setFilter] = useState("");
@@ -64,18 +67,18 @@ export function CountSheet({ count }: { count: Count }) {
   return (
     <div className="grid max-w-5xl gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <Input className="max-w-xs" placeholder="Find item" value={filter} onChange={(e) => setFilter(e.target.value)} />
-        <span className="text-sm text-muted-foreground">{counted} of {count.lines.length} counted · empty rows are left unchanged · posting sets stock to the counted amount, so post right after counting</span>
+        <Input className="max-w-xs" aria-label={tr("findItem")} placeholder={tr("findItem")} value={filter} onChange={(e) => setFilter(e.target.value)} />
+        <span className="text-sm text-muted-foreground">{tr("countProgress", { counted, total: count.lines.length })}</span>
       </div>
       <div className="rounded-md border">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Item</TableHead>
-              <TableHead className="text-right">Stock at start</TableHead>
-              <TableHead>Counted</TableHead>
-              <TableHead className="text-right">Difference</TableHead>
-              {showCost && <TableHead className="text-right">Value</TableHead>}
+              <TableHead>{tr("item")}</TableHead>
+              <TableHead className="text-right">{tr("startStock")}</TableHead>
+              <TableHead>{tr("counted")}</TableHead>
+              <TableHead className="text-right">{tr("difference")}</TableHead>
+              {showCost && <TableHead className="text-right">{tr("value")}</TableHead>}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -91,13 +94,13 @@ export function CountSheet({ count }: { count: Count }) {
                       <Input
                         className="w-28"
                         inputMode="decimal"
-                        aria-label={`Counted ${l.itemName}`}
+                        aria-label={tr("countItem", { name: l.itemName })}
                         disabled={!editable}
                         value={e.qty}
                         onChange={(ev) => setEntries((s) => ({ ...s, [l.itemId]: { ...s[l.itemId], qty: ev.target.value } }))}
                       />
                       <Select disabled={!editable} value={e.unitKey} onValueChange={(v) => setEntries((s) => ({ ...s, [l.itemId]: { ...s[l.itemId], unitKey: v } }))}>
-                        <SelectTrigger className="w-28" aria-label="Unit"><SelectValue /></SelectTrigger>
+                        <SelectTrigger className="w-28" aria-label={tr("unit")}><SelectValue /></SelectTrigger>
                         <SelectContent>{l.unitOptions.map((u) => <SelectItem key={u.key} value={u.key}>{u.label}</SelectItem>)}</SelectContent>
                       </Select>
                     </div>
@@ -118,30 +121,30 @@ export function CountSheet({ count }: { count: Count }) {
             variant="ghost"
             disabled={pending}
             onClick={() =>
-              confirm("Cancel this count? Nothing will change in stock.") &&
+              confirm(tr("cancelConfirm")) &&
               start(async () => {
                 const r = await cancelCountAction(count.id);
                 if (r.ok) router.push("/inventory/counts"); else toast.error(r.error);
               })
             }
           >
-            Cancel count
+            {tr("cancelCount")}
           </Button>
-          <Button variant="outline" disabled={pending || !dirty.length} onClick={() => start(async () => { if (await save()) toast.success("Saved."); })}>
-            Save progress
+          <Button variant="outline" disabled={pending || !dirty.length} onClick={() => start(async () => { if (await save()) toast.success(tr("saved")); })}>
+            {tr("saveProgress")}
           </Button>
           <Button
             disabled={pending}
             onClick={() =>
-              confirm("Post this count? Stock will be corrected for every counted item.") &&
+              confirm(tr("postConfirm")) &&
               start(async () => {
                 if (!(await save())) return;
                 const r = await postCountAction(count.id);
-                if (r.ok) { toast.success("Count posted. Stock corrected."); router.refresh(); } else toast.error(r.error);
+                if (r.ok) { toast.success(tr("countPosted")); router.refresh(); } else toast.error(r.error);
               })
             }
           >
-            Post count
+            {tr("postCount")}
           </Button>
         </div>
       )}

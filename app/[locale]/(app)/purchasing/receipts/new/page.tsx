@@ -7,13 +7,17 @@ import { currentRate, getOpenShift, listRegisters } from "@/backend/queries/pos"
 import { hasPermission } from "@/backend/permissions";
 import { listPaymentMethods, listPurchasableItems, listSupplierOptions } from "@/backend/queries/purchasing";
 import type { Locale } from "next-intl";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 
-export const metadata = { title: "New goods receipt · Café POS" };
+export async function generateMetadata({ params }: PageProps<"/[locale]/purchasing/receipts/new">) {
+  const t = await getTranslations({ locale: (await params).locale as Locale, namespace: "PurchaseReceipts" });
+  return { title: t("newTitle") };
+}
 
 export default async function NewReceiptPage({ params, searchParams }: PageProps<"/[locale]/purchasing/receipts/new">) {
   const { locale } = await params;
   setRequestLocale(locale as Locale); // validated by app/[locale]/layout.tsx
+  const t = await getTranslations("PurchaseReceipts");
   const ctx = await getContext();
   const sp = await searchParams;
   const type = sp.type === "direct" ? "direct" : "credit";
@@ -28,8 +32,8 @@ export default async function NewReceiptPage({ params, searchParams }: PageProps
   return (
     <>
       <PageHeader
-        title={type === "direct" ? "Quick purchase (pay now)" : "New goods receipt"}
-        description={type === "direct" ? `Bought and paid on the spot — e.g. a market run. ${branch.branchCode} · ${branch.branchName}` : `Supplier invoice on credit. ${branch.branchCode} · ${branch.branchName}`}
+        title={type === "direct" ? t("quickTitle") : t("newTitle")}
+        description={type === "direct" ? t("directHelp", { branch: `${branch.branchCode} · ${branch.branchName}` }) : t("creditHelp", { branch: `${branch.branchCode} · ${branch.branchName}` })}
       />
       <ReceiptEditor
         type={type}

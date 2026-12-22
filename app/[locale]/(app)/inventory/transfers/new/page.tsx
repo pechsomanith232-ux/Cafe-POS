@@ -7,13 +7,17 @@ import { getContext } from "@/backend/context";
 import { hasPermission } from "@/backend/permissions";
 import { itemOptionsFor } from "@/backend/queries/inventory";
 import type { Locale } from "next-intl";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 
-export const metadata = { title: "New transfer · Café POS" };
+export async function generateMetadata({ params }: PageProps<"/[locale]/inventory/transfers/new">) {
+  const tr = await getTranslations({ locale: (await params).locale as Locale, namespace: "Inventory" });
+  return { title: tr("newTransfer") };
+}
 
 export default async function NewTransferPage({ params }: PageProps<"/[locale]/inventory/transfers/new">) {
   const { locale } = await params;
   setRequestLocale(locale as Locale); // validated by app/[locale]/layout.tsx
+  const tr = await getTranslations("Inventory");
   const ctx = await getContext();
   if (!hasPermission(ctx, ctx.branchId, "inventory.transfer")) return <AccessDenied permission="inventory.transfer" />;
   const [items, targets] = await Promise.all([
@@ -24,9 +28,9 @@ export default async function NewTransferPage({ params }: PageProps<"/[locale]/i
   const branch = ctx.access.get(ctx.branchId)!;
   return (
     <>
-      <PageHeader title="New stock transfer" description={`From ${branch.branchCode} · ${branch.branchName}`} />
+      <PageHeader title={tr("newStockTransfer")} description={`${tr("from")} ${branch.branchCode} · ${branch.branchName}`} />
       {targets.length === 0
-        ? <p className="text-sm text-muted-foreground">There&apos;s no other active branch to send to.</p>
+        ? <p className="text-sm text-muted-foreground">{tr("noBranch")}</p>
         : <div className="max-w-4xl"><TransferEditor fromBranchId={ctx.branchId} targets={targets} items={items} /></div>}
     </>
   );

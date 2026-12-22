@@ -33,12 +33,12 @@ pnpm db:seed:demo             # optional: demo data (about 4 minutes)
 pnpm dev                      # http://localhost:3000
 ```
 
-Sign in with `SEED_OWNER_EMAIL` / `SEED_OWNER_PASSWORD` from your `.env`
+Sign in with your username (default `owner`) or `SEED_OWNER_EMAIL` / `SEED_OWNER_PASSWORD` from your `.env`
 (default `owner@example.com` / `change-me-please`), then:
 
 1. **My account** → change the password and set your manager PIN.
 2. **Settings → Branches** → rename the first branch, add more.
-3. **Settings → Users** → create staff accounts and give each a role per branch.
+3. **Settings → Users** → create staff accounts and give each a role per branch. Usernames are case-insensitive and default to the part of the email before @. Choose a different username if that one is taken.
 4. **Settings → Roles** → adjust what each role may do (the Owner role is locked).
 
 There is no public sign-up: only users with `users.manage` can create accounts.

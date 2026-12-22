@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ColumnDef } from "@tanstack/react-table";
 import { Pencil, Plus } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -12,6 +13,7 @@ import type { CustomerRow } from "@/backend/queries/customers";
 import { CustomerDialog } from "./customer-dialog";
 
 export function CustomersTable({ rows, canManage }: { rows: CustomerRow[]; canManage: boolean }) {
+  const common = useTranslations("Common");
   const [editing, setEditing] = useState<CustomerRow | null | "new">(null);
   const columns: ColumnDef<CustomerRow, unknown>[] = [
     { accessorKey: "name", header: "Customer", cell: ({ row: { original: c } }) => <Link className="font-medium hover:underline" href={`/customers/${c.id}`}>{c.name} {!c.isActive && <Badge variant="outline">Inactive</Badge>}</Link> },
@@ -23,11 +25,11 @@ export function CustomersTable({ rows, canManage }: { rows: CustomerRow[]; canMa
   ];
   return (
     <>
-      <DataTable columns={columns} data={rows} searchPlaceholder="Search customers" emptyText="No customers yet."
+      <DataTable columns={columns} data={rows} searchPlaceholder={common("searchCustomers")} emptyText={common("noCustomers")}
         csv={{ filename: "customers.csv", columns: [{ header: "Customer", value: (r) => r.name }, { header: "Phone", value: (r) => r.phone }, { header: "Credit limit", value: (r) => r.creditLimit }, { header: "Owes", value: (r) => r.balance }, { header: "Credit", value: (r) => r.credit }] }}
         toolbar={<>
           <Button asChild variant="outline"><Link href="/customers/aging">AR aging</Link></Button>
-          {canManage && <Button onClick={() => setEditing("new")}><Plus /> New customer</Button>}
+          {canManage && <Button onClick={() => setEditing("new")}><Plus /> {common("newCustomer")}</Button>}
         </>} />
       {editing && <CustomerDialog customer={editing === "new" ? null : editing} onClose={() => setEditing(null)} />}
     </>

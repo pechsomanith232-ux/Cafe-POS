@@ -5,13 +5,17 @@ import { hasPermission } from "@/backend/permissions";
 import { listCategories, listItems } from "@/backend/queries/inventory";
 import { ItemsTable } from "./items-table";
 import type { Locale } from "next-intl";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 
-export const metadata = { title: "Items & stock · Café POS" };
+export async function generateMetadata({ params }: PageProps<"/[locale]/inventory/items">) {
+  const tr = await getTranslations({ locale: (await params).locale as Locale, namespace: "Inventory" });
+  return { title: tr("itemsStock") };
+}
 
 export default async function ItemsPage({ params, searchParams }: PageProps<"/[locale]/inventory/items">) {
   const { locale } = await params;
   setRequestLocale(locale as Locale); // validated by app/[locale]/layout.tsx
+  const tr = await getTranslations("Inventory");
   const ctx = await getContext();
   if (!hasPermission(ctx, ctx.branchId, "inventory.view")) return <AccessDenied permission="inventory.view" />;
   const sp = await searchParams;
@@ -24,7 +28,7 @@ export default async function ItemsPage({ params, searchParams }: PageProps<"/[l
   const branch = ctx.access.get(ctx.branchId)!;
   return (
     <>
-      <PageHeader title="Items & stock" description={`Stock on hand at ${branch.branchCode} · ${branch.branchName}`} />
+      <PageHeader title={tr("itemsStock")} description={tr("branchHelp", { branch: `${branch.branchCode} · ${branch.branchName}` })} />
       <ItemsTable
         items={items}
         categories={categories.map((c) => ({ id: c.id, name: c.name, isActive: c.isActive }))}

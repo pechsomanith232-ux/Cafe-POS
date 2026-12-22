@@ -17,11 +17,17 @@ describe("users service", () => {
       const w = await createWorld(tx);
       const ctx = await w.ctxFor(w.users.owner);
       const id = await createUser(ctx, {
-        email: "New.Cashier@Test.local", name: "Sokha", password: "sokha-pass-1",
+        username: " Sokha.1 ", email: "New.Cashier@Test.local", name: "Sokha", password: "sokha-pass-1",
         branchId: w.b1.id, roleId: w.roleIds.cashier,
       });
       const [u] = await tx.select().from(user).where(eq(user.id, id));
       expect(u.email).toBe("new.cashier@test.local");
+      const [profile] = await tx.select().from(profiles).where(eq(profiles.userId, id));
+      expect(profile.username).toBe("sokha.1");
+      await expect(createUser(ctx, {
+        username: "SOKHA.1", email: "other@test.local", name: "Other", password: "other-pass",
+        branchId: w.b1.id, roleId: w.roleIds.cashier,
+      })).rejects.toThrow(ConflictError);
       const [acc] = await tx.select().from(account).where(eq(account.userId, id));
       expect(await verifyPassword({ hash: acc.password!, password: "sokha-pass-1" })).toBe(true);
       const [log] = await tx.select().from(auditLog).where(eq(auditLog.action, "user.create"));

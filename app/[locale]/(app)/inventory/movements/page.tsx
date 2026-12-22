@@ -8,15 +8,19 @@ import { hasPermission } from "@/backend/permissions";
 import { listItemOptions, listMovements } from "@/backend/queries/inventory";
 import { MovementsTable } from "./movements-table";
 import type { Locale } from "next-intl";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 
-export const metadata = { title: "Stock movements · Café POS" };
+export async function generateMetadata({ params }: PageProps<"/[locale]/inventory/movements">) {
+  const tr = await getTranslations({ locale: (await params).locale as Locale, namespace: "Inventory" });
+  return { title: tr("movements") };
+}
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const UUID = /^[0-9a-f-]{36}$/i;
 
 export default async function MovementsPage({ params, searchParams }: PageProps<"/[locale]/inventory/movements">) {
   const { locale } = await params;
   setRequestLocale(locale as Locale); // validated by app/[locale]/layout.tsx
+  const tr = await getTranslations("Inventory");
   const ctx = await getContext();
   if (!hasPermission(ctx, ctx.branchId, "inventory.view")) return <AccessDenied permission="inventory.view" />;
   const sp = await searchParams;
@@ -40,7 +44,7 @@ export default async function MovementsPage({ params, searchParams }: PageProps<
   };
   return (
     <>
-      <PageHeader title="Stock movements" description="Every change to stock at this branch. Balance = stock of that item right after the movement." />
+      <PageHeader title={tr("movements")} description={tr("movementHelp")} />
       <MovementsTable
         rows={rows}
         items={itemOptions.map((i) => ({ id: i.id, name: i.name }))}
@@ -48,8 +52,8 @@ export default async function MovementsPage({ params, searchParams }: PageProps<
         showCost={hasPermission(ctx, ctx.branchId, "inventory.view_cost")}
       />
       <div className="mt-4 flex justify-between">
-        {page > 1 ? <Button asChild variant="outline"><Link href={href(page - 1)}>Newer</Link></Button> : <span />}
-        {hasMore && <Button asChild variant="outline"><Link href={href(page + 1)}>Older</Link></Button>}
+        {page > 1 ? <Button asChild variant="outline"><Link href={href(page - 1)}>{tr("newer")}</Link></Button> : <span />}
+        {hasMore && <Button asChild variant="outline"><Link href={href(page + 1)}>{tr("older")}</Link></Button>}
       </div>
     </>
   );

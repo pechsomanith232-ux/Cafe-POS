@@ -18,26 +18,30 @@ export function LoginForm() {
   const router = useRouter();
   const t = useTranslations("Login");
   const params = useSearchParams();
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<keyof typeof import("@/messages/en.json").Login.errors | null>(null);
   const [pending, setPending] = useState(false);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
+    const identifier = String(form.get("email")).trim();
+    const password = String(form.get("password"));
+    if (!identifier) return setError("identifierRequired");
+    if (!password) return setError("passwordRequired");
     setPending(true);
     setError(null);
     const { error } = await authClient.signIn.email({
-      email: String(form.get("email")),
-      password: String(form.get("password")),
+      email: identifier,
+      password,
     });
     if (error) {
       setPending(false);
       setError(
         error.code === "FAILED_TO_CREATE_SESSION"
-          ? t("errors.deactivated")
-          : error.code === "INVALID_EMAIL_OR_PASSWORD" || error.status === 401
-            ? t("errors.wrongCredentials")
-            : t("errors.failed"),
+          ? "deactivated"
+          : error.code === "INVALID_EMAIL_OR_PASSWORD" || error.code === "INVALID_EMAIL" || error.status === 401
+            ? "wrongCredentials"
+            : "failed",
       );
       return;
     }
@@ -51,27 +55,27 @@ export function LoginForm() {
         <div className="mx-auto mb-2 flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground">
           <Coffee className="size-6" />
         </div>
-        <CardTitle className="text-xl">Café POS</CardTitle>
+        <CardTitle className="text-xl">{t("title")}</CardTitle>
         <CardDescription>{t("description")}</CardDescription>
       </CardHeader>
       <CardContent>
         {/* method="post": if JavaScript hasn't loaded yet, the browser must not put the password in the URL. */}
-        <form method="post" onSubmit={onSubmit} className="grid gap-4">
+        <form noValidate method="post" onSubmit={onSubmit} className="grid gap-4">
           {error && (
             <Alert variant="destructive">
-              <AlertDescription>{error}</AlertDescription>
+              <AlertDescription>{t(`errors.${error}`)}</AlertDescription>
             </Alert>
           )}
           <div className="grid gap-2">
             <Label htmlFor="email">{t("email")}</Label>
-            <Input id="email" name="email" type="email" autoComplete="username" required autoFocus />
+            <Input id="email" name="email" type="text" autoCapitalize="none" spellCheck={false} autoComplete="username" required autoFocus />
           </div>
           <div className="grid gap-2">
             <Label htmlFor="password">{t("password")}</Label>
             <Input id="password" name="password" type="password" autoComplete="current-password" required />
           </div>
           <Button type="submit" disabled={pending} className="h-11">
-            {pending && <Loader2 className="animate-spin" />} {t("submit")}
+            {pending && <Loader2 className="animate-spin" />} {pending ? t("pending") : t("submit")}
           </Button>
         </form>
         <div className="mt-4 flex justify-center">

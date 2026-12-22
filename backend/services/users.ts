@@ -68,7 +68,11 @@ export async function createUser(ctx: AppContext, input: CreateUserInput): Promi
     const [dupe] = await tx.select({ id: user.id }).from(user).where(sql`lower(${user.email}) = ${data.email}`);
     if (dupe) throw new ConflictError(`A user with email ${data.email} already exists.`);
 
-    const userId = await insertAuthUser(tx, { orgId: ctx.orgId, email: data.email, name: data.name, password: data.password });
+    const username = data.username || data.email.split("@")[0];
+    const [taken] = await tx.select({ id: profiles.userId }).from(profiles).where(eq(profiles.username, username));
+    if (taken) throw new ConflictError("Username already taken.");
+
+    const userId = await insertAuthUser(tx, { username, orgId: ctx.orgId, email: data.email, name: data.name, password: data.password });
     await tx.insert(userBranchRoles).values({ userId, branchId: data.branchId, roleId: data.roleId, createdBy: ctx.userId });
     if (data.pin) await tx.update(profiles).set({ pinHash: await argonHash(data.pin) }).where(eq(profiles.userId, userId));
     await writeAudit(tx, ctx, {
