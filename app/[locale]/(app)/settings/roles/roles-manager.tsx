@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Check, Lock, Pencil, Plus, Trash2 } from "lucide-react";
 import { Fragment, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -14,16 +16,26 @@ import type { RoleRow } from "@/backend/queries/settings";
 
 type CatalogEntry = { key: string; description: string; hasLimit: boolean };
 
-const GROUP_LABELS: Record<string, string> = {
-  pos: "POS", shift: "Shifts", inventory: "Inventory", menu: "Menu", purchasing: "Purchasing",
-  customers: "Customers", ar: "Customers", reports: "Reports", settings: "Settings", users: "Settings",
-  roles: "Settings", audit: "Settings",
-};
+const GROUP_LABELS = {
+  "pos": "pos",
+  "shift": "shifts",
+  "inventory": "inventory",
+  "menu": "menu",
+  "purchasing": "purchasing",
+  "customers": "customers",
+  "ar": "customers",
+  "reports": "reports",
+  "settings": "settings",
+  "users": "settings",
+  "roles": "settings",
+  "audit": "settings"
+} as const;
+type PermissionGroup = (typeof GROUP_LABELS)[keyof typeof GROUP_LABELS] | "other";
 
 function grouped(catalog: CatalogEntry[]) {
-  const groups = new Map<string, CatalogEntry[]>();
+  const groups = new Map<PermissionGroup, CatalogEntry[]>();
   for (const p of catalog) {
-    const g = GROUP_LABELS[p.key.split(".")[0]] ?? "Other";
+    const g = GROUP_LABELS[p.key.split(".")[0] as keyof typeof GROUP_LABELS] ?? "other";
     groups.set(g, [...(groups.get(g) ?? []), p]);
   }
   return [...groups];
@@ -32,30 +44,31 @@ function grouped(catalog: CatalogEntry[]) {
 const isLocked = (r: RoleRow) => r.isSystem && r.name === "Owner";
 
 export function RolesManager({ roles, catalog }: { roles: RoleRow[]; catalog: CatalogEntry[] }) {
+  const t = useTranslations("Settings");
   const [editing, setEditing] = useState<RoleRow | "new" | null>(null);
   const [pending, startTransition] = useTransition();
-  const groups = grouped(catalog);
+  const groups: [string, CatalogEntry[]][] = grouped(catalog).map(([group, entries]) => [group === "pos" ? "POS" : t(group), entries]);
 
   return (
     <>
       <div className="mb-4 flex justify-end">
-        <Button onClick={() => setEditing("new")}><Plus /> New role</Button>
+        <Button onClick={() => setEditing("new")}><Plus /> {t("newRole")}</Button>
       </div>
       <div className="overflow-x-auto rounded-md border">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="sticky left-0 min-w-64 bg-background">Permission</TableHead>
+              <TableHead className="sticky left-0 min-w-64 bg-background">{t("permission")}</TableHead>
               {roles.map((r) => (
                 <TableHead key={r.id} className="min-w-28 text-center">
                   <div className="flex flex-col items-center gap-1 py-1">
                     <span className="font-medium text-foreground">{r.name}</span>
-                    <span className="text-xs">{r.userCount} user{r.userCount === 1 ? "" : "s"}</span>
+                    <span className="text-xs">{t("userCount", { count: r.userCount })}</span>
                     {isLocked(r) ? (
-                      <Lock className="size-4" aria-label="Locked" />
+                      <Lock className="size-4" aria-label={t("locked")} />
                     ) : (
                       <div className="flex">
-                        <Button variant="ghost" size="icon" className="size-7" aria-label={`Edit ${r.name}`} onClick={() => setEditing(r)}>
+                        <Button variant="ghost" size="icon" className="size-7" aria-label={t("edit", { name: r.name })} onClick={() => setEditing(r)}>
                           <Pencil className="size-3.5" />
                         </Button>
                         {!r.isSystem && (
@@ -63,13 +76,13 @@ export function RolesManager({ roles, catalog }: { roles: RoleRow[]; catalog: Ca
                             variant="ghost"
                             size="icon"
                             className="size-7"
-                            aria-label={`Delete ${r.name}`}
+                            aria-label={t("deleteRole", { name: r.name })}
                             disabled={pending}
                             onClick={() =>
-                              confirm(`Delete the role "${r.name}"?`) &&
+                              confirm(t("confirmDeleteRole", { name: r.name })) &&
                               startTransition(async () => {
                                 const res = await deleteRoleAction(r.id);
-                                if (res.ok) toast.success("Role deleted.");
+                                if (res.ok) toast.success(t("roleDeleted"));
                                 else toast.error(res.error);
                               })
                             }
@@ -102,7 +115,7 @@ export function RolesManager({ roles, catalog }: { roles: RoleRow[]; catalog: Ca
                       return (
                         <TableCell key={r.id} className="text-center">
                           {has ? (
-                            limit != null ? <span className="text-sm">≤ {Number(limit)}%</span> : <Check className="mx-auto size-4" aria-label="Allowed" />
+                            limit != null ? <span className="text-sm">≤ {Number(limit)}%</span> : <Check className="mx-auto size-4" aria-label={t("allowed")} />
                           ) : (
                             <span className="text-muted-foreground">·</span>
                           )}
@@ -132,6 +145,8 @@ function RoleDialog({
   groups: [string, CatalogEntry[]][];
   onClose: () => void;
 }) {
+  const t = useTranslations("Settings");
+  const common = useTranslations("Common");
   const [name, setName] = useState(role?.name ?? "");
   const [selected, setSelected] = useState<Record<string, string | null>>(role ? { ...role.permissions } : {});
   const [saving, setSaving] = useState(false);
@@ -153,7 +168,7 @@ function RoleDialog({
     const r = role ? await updateRoleAction(role.id, input) : await createRoleAction(input);
     setSaving(false);
     if (r.ok) {
-      toast.success("Role saved.");
+      toast.success(t("roleSaved"));
       onClose();
     } else toast.error(r.error);
   }
@@ -162,9 +177,9 @@ function RoleDialog({
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{role ? `Edit ${role.name}` : "New role"}</DialogTitle>
+          <DialogTitle>{role ? t("edit", { name: role.name }) : t("newRole")}</DialogTitle>
         </DialogHeader>
-        <Field label="Role name">
+        <Field label={t("roleName")}>
           <Input value={name} onChange={(e) => setName(e.target.value)} disabled={role?.isSystem} />
         </Field>
         <div className="grid gap-4">
@@ -178,10 +193,10 @@ function RoleDialog({
                     <label htmlFor={`perm-${p.key}`} className="flex-1">{p.description}</label>
                     {p.hasLimit && p.key in selected && (
                       <Input
-                        aria-label="Limit (%)"
+                        aria-label={t("limit")}
                         className="h-8 w-20"
                         inputMode="decimal"
-                        placeholder="max %"
+                        placeholder={t("maxPercent")}
                         value={selected[p.key] == null ? "" : String(Number(selected[p.key]))}
                         onChange={(e) => setSelected((s) => ({ ...s, [p.key]: e.target.value || null }))}
                       />
@@ -193,8 +208,8 @@ function RoleDialog({
           ))}
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button onClick={save} disabled={saving || !name.trim()}>Save role</Button>
+          <Button variant="outline" onClick={onClose}>{common("cancel")}</Button>
+          <Button onClick={save} disabled={saving || !name.trim()}>{t("saveRole")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

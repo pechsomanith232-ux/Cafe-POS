@@ -14,7 +14,7 @@ Work through one module at a time. Each checkbox represents a separate change th
 
 - [x] **4. Customers** — Cover customer search, creation, editing, account details, payment collection and overdue balances. Keep customer debt distinct from money owed to suppliers. Test a customer with no transactions and one with an outstanding balance. Record a partial payment and verify the balance and payment confirmation in both languages.
 
-- [ ] **5. Settings** — Cover branches, roles, permission descriptions, POS preferences and store profile fields. Recheck staff creation, manager PIN and account forms for remaining server errors. Test a duplicate branch code, a restricted role change and saving a store profile. Confirm that stored names and permission identifiers stay intact.
+- [x] **5. Settings** — Cover branches, roles, permission descriptions, POS preferences and store profile fields. Recheck staff creation, manager PIN and account forms for remaining server errors. Test a duplicate branch code, a restricted role change and saving a store profile. Confirm that stored names and permission identifiers stay intact.
 
 - [ ] **6. Reports** — Reuse `ReportsLibrary` and `ShiftReport`. Translate filters, date ranges, headings, columns, totals, empty results and print views. Review all 16 report pages in the groups below. Use identical branch and date filters to compare figures across languages. Check printable output for clipped Khmer text.
   - [ ] Sales, sales by item, profit, payments and voids/refunds

@@ -76,6 +76,20 @@ $4 and $3. TypeScript, customer lint, six translation unit checks and seven
 customer integration tests passed. The existing Next.js development prerender
 warning appeared during the browser run.
 
+## Phase 5 Settings
+
+Branch, role and POS preferences use English and Khmer. The permission matrix
+translates descriptions while retaining permission keys and stored role names.
+Existing store profile, staff and account translations now cover more validation
+and manager PIN feedback. Unknown server errors use a general Khmer message.
+
+Edge verified the duplicate branch code error in Khmer at phone width, the
+locked Owner role and unchanged permission identifiers, and a store name saved
+in Khmer and reopened in English. The existing store-profile browser test,
+TypeScript, Settings lint, six translation unit checks and 13 role and user
+integration tests passed. The existing Next.js development prerender warning
+appeared during the browser runs.
+
 ## Remaining English text
 
 This source review covers visible labels, placeholders and actions. It does
@@ -83,7 +97,6 @@ not cover every runtime error, user-entered value or generated report.
 
 | Area | Forms to check in Khmer | Source files |
 | --- | --- | --- |
-| Settings | Branches, roles and POS settings | `branches-manager.tsx`, `roles-manager.tsx`, `pos-settings.tsx` |
 | POS and reports | Order estimate and report filters | `order-tools.tsx`, `report-filters.tsx` |
 
 To check a form, open it in Khmer, submit empty and invalid values, and
