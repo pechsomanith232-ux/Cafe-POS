@@ -10,7 +10,7 @@ Work through one module at a time. Each checkbox represents a separate change th
 
 - [x] **2. Purchasing** — Cover suppliers, receiving, direct purchases, returns, supplier payments and unpaid balances by age. Reuse inventory terms for units and quantities. Test a credit purchase, partial return and partial payment. Compare the remaining balance in both languages and check the error for returning too many items.
 
-- [ ] **3. Menu management** — Cover categories, product lists and editors, photos, recipes, ingredient search, sizes, extras and modifier groups. Translate empty search results, selection limits and warnings about unsaved changes. Test creating a product, adding an ingredient and modifier, correcting an invalid selection limit and reopening the saved product.
+- [x] **3. Menu management** — Cover categories, product lists and editors, photos, recipes, ingredient search, sizes, extras and modifier groups. Translate empty search results, selection limits and warnings about unsaved changes. Test creating a product, adding an ingredient and modifier, correcting an invalid selection limit and reopening the saved product.
 
 - [ ] **4. Customers** — Cover customer search, creation, editing, account details, payment collection and overdue balances. Keep customer debt distinct from money owed to suppliers. Test a customer with no transactions and one with an outstanding balance. Record a partial payment and verify the balance and payment confirmation in both languages.
 

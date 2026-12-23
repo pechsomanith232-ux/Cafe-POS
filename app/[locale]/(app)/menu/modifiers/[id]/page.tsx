@@ -7,11 +7,12 @@ import { NotFoundError } from "@/lib/errors";
 import { canManageMenu, canViewMenu } from "@/backend/menu-access";
 import { canSeeCost, getModifierGroup, listRecipeItems, recipeItemIds } from "@/backend/queries/menu";
 import type { Locale } from "next-intl";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 
 export default async function ModifierGroupPage({ params }: PageProps<"/[locale]/menu/modifiers/[id]">) {
   const { id, locale } = await params;
   setRequestLocale(locale as Locale); // validated by app/[locale]/layout.tsx
+  const t = await getTranslations("MenuManagement");
   const ctx = await getContext();
   if (!canViewMenu(ctx)) return <AccessDenied permission="menu.view" />;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
@@ -22,7 +23,7 @@ export default async function ModifierGroupPage({ params }: PageProps<"/[locale]
   const items = await listRecipeItems(ctx, { includeItemIds: recipeItemIds(group.modifiers) });
   return (
     <>
-      <PageHeader title={group.name} description="Changes apply to future sales only." />
+      <PageHeader title={group.name} description={t("futureSales")} />
       <ModifierGroupForm key={group.updatedAt.toISOString()} group={group} items={items} showCost={canSeeCost(ctx)} canEdit={canManageMenu(ctx)} />
     </>
   );

@@ -48,6 +48,19 @@ It verified the Khmer over-return error, posted a $4 return and recorded a $5
 payment. Both locales showed $11 due. TypeScript, Purchasing lint, six translation
 unit tests and 14 Purchasing integration tests passed.
 
+## Phase 3 Menu management
+
+English and Khmer cover menu categories, products, recipes, ingredient search,
+modifier groups, images, branch prices and cost previews. Product and modifier
+editors show when changes are unsaved. Menu names and other entered values keep
+their original wording. Unrecognized server errors use a general Khmer message.
+
+In Edge, the Khmer form rejected invalid selection limits at 390 × 844. The
+product reopened with the modifier group, 100 ml of Fresh Milk and the saved
+price. The English form showed the same price at desktop width. TypeScript,
+menu lint, six translation unit checks and 15 menu integration tests passed.
+The existing Next.js development prerender warning appeared during browser testing.
+
 ## Remaining English text
 
 This source review covers visible labels, placeholders and actions. It does
@@ -55,7 +68,6 @@ not cover every runtime error, user-entered value or generated report.
 
 | Area | Forms to check in Khmer | Source files |
 | --- | --- | --- |
-| Menu | Products, recipes, modifiers, ingredient search, categories | `product-form.tsx`, `recipe-editor.tsx`, `modifier-group-form.tsx`, `item-picker.tsx`, `categories-table.tsx` |
 | Customers | Customer details and payment collection | `customer-dialog.tsx`, `receive-payment.tsx` |
 | Settings | Branches, roles and POS settings | `branches-manager.tsx`, `roles-manager.tsx`, `pos-settings.tsx` |
 | POS and reports | Order estimate and report filters | `order-tools.tsx`, `report-filters.tsx` |
