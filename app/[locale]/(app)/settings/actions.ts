@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { toActionResult } from "@/lib/action-result";
+import { settingsResult } from "@/app/[locale]/(app)/settings/result";
 import { getContext } from "@/backend/context";
 import { requirePermission } from "@/backend/permissions";
 import { PERMISSION_KEYS, type PermissionKey } from "@/lib/permissions-catalog";
@@ -24,88 +24,88 @@ import type { BranchInput, CreateUserInput, RoleInput } from "@/lib/validators/s
 // Services validate input and check permissions themselves.
 
 export async function createBranchAction(input: BranchInput) {
-  return toActionResult(async () => {
+  return settingsResult(async () => {
     await createBranch(await getContext(), input);
     revalidatePath("/", "layout");
   });
 }
 
 export async function updateBranchAction(id: string, input: BranchInput) {
-  return toActionResult(async () => {
+  return settingsResult(async () => {
     await updateBranch(await getContext(), id, input);
     revalidatePath("/", "layout");
   });
 }
 
 export async function setBranchActiveAction(id: string, active: boolean) {
-  return toActionResult(async () => {
+  return settingsResult(async () => {
     await setBranchActive(await getContext(), id, active);
     revalidatePath("/", "layout");
   });
 }
 
 export async function createUserAction(input: CreateUserInput) {
-  return toActionResult(async () => {
+  return settingsResult(async () => {
     await createUser(await getContext(), input);
     revalidatePath("/[locale]/(app)/settings/users", "page");
   });
 }
 
 export async function updateUserNameAction(userId: string, name: string) {
-  return toActionResult(async () => {
+  return settingsResult(async () => {
     await updateUserName(await getContext(), userId, name);
     revalidatePath("/[locale]/(app)/settings/users", "page");
   });
 }
 
 export async function resetPasswordAction(userId: string, password: string) {
-  return toActionResult(async () => setUserPassword(await getContext(), userId, password));
+  return settingsResult(async () => setUserPassword(await getContext(), userId, password));
 }
 
 export async function setUserPinAction(userId: string, pin: string) {
-  return toActionResult(async () => {
+  return settingsResult(async () => {
     await setUserPin(await getContext(), userId, pin);
     revalidatePath("/[locale]/(app)/settings/users", "page");
   });
 }
 
 export async function setUserActiveAction(userId: string, active: boolean) {
-  return toActionResult(async () => {
+  return settingsResult(async () => {
     await setUserActive(await getContext(), userId, active);
     revalidatePath("/[locale]/(app)/settings/users", "page");
   });
 }
 
 export async function assignRoleAction(input: { userId: string; branchId: string; roleId: string }) {
-  return toActionResult(async () => {
+  return settingsResult(async () => {
     await assignBranchRole(await getContext(), input);
     revalidatePath("/[locale]/(app)/settings/users", "page");
   });
 }
 
 export async function removeRoleAction(input: { userId: string; branchId: string }) {
-  return toActionResult(async () => {
+  return settingsResult(async () => {
     await removeBranchRole(await getContext(), input);
     revalidatePath("/[locale]/(app)/settings/users", "page");
   });
 }
 
 export async function createRoleAction(input: RoleInput) {
-  return toActionResult(async () => {
+  return settingsResult(async () => {
     await createRole(await getContext(), input);
     revalidatePath("/[locale]/(app)/settings/roles", "page");
   });
 }
 
 export async function updateRoleAction(roleId: string, input: RoleInput) {
-  return toActionResult(async () => {
+  return settingsResult(async () => {
     await updateRole(await getContext(), roleId, input);
     revalidatePath("/", "layout");
   });
 }
 
 export async function deleteRoleAction(roleId: string) {
-  return toActionResult(async () => {
+  return settingsResult(async () => {
     await deleteRole(await getContext(), roleId);
     revalidatePath("/[locale]/(app)/settings/roles", "page");
   });
@@ -116,7 +116,7 @@ const approvalInput = z.object({ approverId: z.string().min(1).max(64), pin: z.s
 
 /** People who can approve `permission` at the active branch (Manager PIN dialog). */
 export async function listApproversAction(permission: PermissionKey) {
-  return toActionResult(async () => {
+  return settingsResult(async () => {
     const ctx = await getContext();
     return listPinApprovers(ctx, ctx.branchId, permissionKey.parse(permission));
   });
@@ -127,7 +127,7 @@ export async function listApproversAction(permission: PermissionKey) {
  * Limited to users.manage so it can't serve as a PIN-guessing tool.
  */
 export async function testPinAction(approval: { approverId: string; pin: string }, permission: PermissionKey) {
-  return toActionResult(async () => {
+  return settingsResult(async () => {
     const ctx = await getContext();
     requirePermission(ctx, ctx.branchId, "users.manage");
     await verifyManagerPin(ctx, {
