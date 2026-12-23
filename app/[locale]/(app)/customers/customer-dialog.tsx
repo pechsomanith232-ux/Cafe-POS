@@ -15,6 +15,7 @@ import { saveCustomerAction } from "./actions";
 type C = { id: string; name: string; phone: string | null; creditLimit: string | null; note: string | null; isActive: boolean };
 
 export function CustomerDialog({ customer, onClose }: { customer: C | null; onClose: () => void }) {
+  const t = useTranslations("Customers");
   const common = useTranslations("Common");
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -26,7 +27,7 @@ export function CustomerDialog({ customer, onClose }: { customer: C | null; onCl
   const save = () => start(async () => {
     const r = await saveCustomerAction(customer?.id ?? null, { name, phone, creditLimit: limit.trim() || null, note, isActive });
     if (!r.ok) return void toast.error(r.error);
-    toast.success("Customer saved.");
+    toast.success(t("saved"));
     onClose();
     router.refresh();
   });
@@ -34,17 +35,17 @@ export function CustomerDialog({ customer, onClose }: { customer: C | null; onCl
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{customer ? `Edit ${customer.name}` : common("newCustomer")}</DialogTitle>
-          <DialogDescription>Give a credit limit to let the POS charge orders to this customer&apos;s account.</DialogDescription>
+          <DialogTitle>{customer ? t("edit", { name: customer.name }) : common("newCustomer")}</DialogTitle>
+          <DialogDescription>{t("creditHelp")}</DialogDescription>
         </DialogHeader>
         <div className="grid gap-3">
-          <Field label="Name"><Input value={name} onChange={(e) => setName(e.target.value)} /></Field>
+          <Field label={t("name")}><Input value={name} onChange={(e) => setName(e.target.value)} /></Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Phone"><Input value={phone} onChange={(e) => setPhone(e.target.value)} /></Field>
-            <Field label="Credit limit (USD)"><Input inputMode="decimal" placeholder="No account" value={limit} onChange={(e) => setLimit(e.target.value)} /></Field>
+            <Field label={t("phone")}><Input value={phone} onChange={(e) => setPhone(e.target.value)} /></Field>
+            <Field label={t("creditLimitUsd")}><Input inputMode="decimal" placeholder={t("noAccount")} value={limit} onChange={(e) => setLimit(e.target.value)} /></Field>
           </div>
-          <Field label="Note"><Input value={note} onChange={(e) => setNote(e.target.value)} /></Field>
-          {customer && <div className="flex items-center gap-3"><Switch id="cust-active" checked={isActive} onCheckedChange={setIsActive} /><Label htmlFor="cust-active">Active</Label></div>}
+          <Field label={t("note")}><Input value={note} onChange={(e) => setNote(e.target.value)} /></Field>
+          {customer && <div className="flex items-center gap-3"><Switch id="cust-active" checked={isActive} onCheckedChange={setIsActive} /><Label htmlFor="cust-active">{t("active")}</Label></div>}
         </div>
         <DialogFooter><Button variant="outline" onClick={onClose}>{common("cancel")}</Button><Button onClick={save} disabled={pending}>{common("save")}</Button></DialogFooter>
       </DialogContent>

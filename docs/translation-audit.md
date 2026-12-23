@@ -61,6 +61,21 @@ price. The English form showed the same price at desktop width. TypeScript,
 menu lint, six translation unit checks and 15 menu integration tests passed.
 The existing Next.js development prerender warning appeared during browser testing.
 
+## Phase 4 Customers
+
+Customer lists, create and edit forms, account balances, payment collection,
+overdue balances and CSV headings use English and Khmer. Payment forms
+show the current balance when reopened. Customer names, custom payment method
+names and stored notes retain their wording. Unrecognized server errors use a
+general Khmer message.
+
+Edge verified the empty account at phone width, a $5 account charge, a rejected
+zero payment in Khmer, and two $1 payments with confirmations in Khmer and
+English. The account and overdue report agreed on the remaining balances of
+$4 and $3. TypeScript, customer lint, six translation unit checks and seven
+customer integration tests passed. The existing Next.js development prerender
+warning appeared during the browser run.
+
 ## Remaining English text
 
 This source review covers visible labels, placeholders and actions. It does
@@ -68,7 +83,6 @@ not cover every runtime error, user-entered value or generated report.
 
 | Area | Forms to check in Khmer | Source files |
 | --- | --- | --- |
-| Customers | Customer details and payment collection | `customer-dialog.tsx`, `receive-payment.tsx` |
 | Settings | Branches, roles and POS settings | `branches-manager.tsx`, `roles-manager.tsx`, `pos-settings.tsx` |
 | POS and reports | Order estimate and report filters | `order-tools.tsx`, `report-filters.tsx` |
 
