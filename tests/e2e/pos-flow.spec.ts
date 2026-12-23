@@ -47,7 +47,8 @@ test("a full shift at the till", async ({ page }) => {
   await test.step("refund one latte with the manager PIN", async () => {
     await page.getByRole("button", { name: "POS menu" }).click();
     await page.getByRole("menuitem", { name: /Recent orders/ }).click();
-    await page.getByRole("button", { name: "Refund", exact: true }).click();
+    const order = page.getByRole("dialog").getByText("$10.00", { exact: true }).locator("..");
+    await order.getByRole("button", { name: "Refund", exact: true }).click();
     await page.getByRole("button", { name: "More Latte" }).click();
     await page.getByLabel("Refund reason").fill("Wrong drink made");
     await page.getByRole("button", { name: "Refund…" }).click();

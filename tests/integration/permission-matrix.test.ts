@@ -8,6 +8,8 @@ import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 const current = vi.hoisted(() => ({ ctx: null as unknown }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: () => {}, revalidateTag: () => {} }));
+// These actions run directly in Vitest, outside a localized Next.js request.
+vi.mock("next-intl/server", () => ({ getLocale: async () => "en" }));
 vi.mock("@/backend/context", () => ({ getContext: async () => current.ctx, BRANCH_COOKIE: "pos_branch" }));
 
 import { paymentMethods, registers, roles, userBranchRoles } from "@/backend/db/schema";

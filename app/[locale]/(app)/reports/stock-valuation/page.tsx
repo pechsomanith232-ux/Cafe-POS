@@ -8,14 +8,18 @@ import { usd } from "@/lib/format";
 import { stockValuation, type ValuationUnit } from "@/backend/queries/reports/inventory";
 import { asOfParam, filterProps, readReportFilter, str } from "@/backend/reports/filters";
 import type { Locale } from "next-intl";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 
-export const metadata = { title: "Stock valuation · Café POS" };
-const UNITS: Record<ValuationUnit, string> = { base: "Base unit", purchase: "Purchase unit", count: "Count unit" };
+export async function generateMetadata({ params }: PageProps<"/[locale]/reports/stock-valuation">) {
+  const t = await getTranslations({ locale: (await params).locale as Locale, namespace: "ReportDetail" });
+  return { title: t("valuation") };
+}
 
 export default async function StockValuationPage({ params, searchParams }: PageProps<"/[locale]/reports/stock-valuation">) {
   const { locale } = await params;
   setRequestLocale(locale as Locale); // validated by app/[locale]/layout.tsx
+  const t = await getTranslations("ReportDetail");
+  const UNITS: Record<ValuationUnit, string> = { base: t("baseUnit"), purchase: t("purchaseUnit"), count: t("countUnit") };
   const ctx = await getContext();
   const sp = await searchParams;
   const f = readReportFilter(ctx, sp, "reports.inventory");
@@ -25,15 +29,15 @@ export default async function StockValuationPage({ params, searchParams }: PageP
   const v = await stockValuation(ctx, { branch: f.branch, asOf, unit });
   return (
     <>
-      <ReportHeader title="Stock on hand & value" scope={`${f.branchLabel} · as of ${asOf}`} description="Quantity and average cost at the end of the chosen day." />
+      <ReportHeader title={t("valuation")} scope={`${f.branch === "all" ? t("allBranches") : f.branchLabel} · ${t("asOfDate", { date: asOf })}`} description={t("valuationHelp")} />
       <ReportFilters {...filterProps(f)} dates="asOf" asOf={asOf}
-        selects={[{ name: "unit", label: "Show quantities in", value: unit, options: Object.entries(UNITS).map(([value, label]) => ({ value, label })) }]} />
-      <StatTiles tiles={[{ label: "Stock value", value: usd(v.total) }, { label: "Items in stock", value: String(v.rows.length) }]} />
+        selects={[{ name: "unit", label: t("displayUnit"), value: unit, options: Object.entries(UNITS).map(([value, label]) => ({ value, label })) }]} />
+      <StatTiles tiles={[{ label: t("stockValue"), value: usd(v.total) }, { label: t("itemsInStock"), value: String(v.rows.length) }]} />
       <ReportTable filename={`stock-valuation-${asOf}.csv`} data={v.rows} columns={[
-        ...(f.branch === "all" ? [{ key: "branch", header: "Branch" }] : []),
-        { key: "item", header: "Item" }, { key: "category", header: "Category" },
-        { key: "qty", header: "On hand", kind: "qty" }, { key: "unit", header: "Unit" },
-        { key: "avgCost", header: "Avg cost", kind: "unitCost" }, { key: "value", header: "Value", kind: "money" },
+        ...(f.branch === "all" ? [{ key: "branch", header: t("branch") }] : []),
+        { key: "item", header: t("item") }, { key: "category", header: t("category") },
+        { key: "qty", header: t("onHand"), kind: "qty" }, { key: "unit", header: t("unit") },
+        { key: "avgCost", header: t("avgCost"), kind: "unitCost" }, { key: "value", header: t("value"), kind: "money" },
       ]} />
     </>
   );

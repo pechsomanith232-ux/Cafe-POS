@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Printer } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { usePathname, useRouter } from "@/i18n/navigation";
@@ -30,6 +32,7 @@ export function ReportFilters({
   asOf?: string;
   selects?: FilterSelect[];
 }) {
+  const t = useTranslations("ReportDetail");
   const router = useRouter();
   const pathname = usePathname();
   const sp = useSearchParams();
@@ -43,19 +46,19 @@ export function ReportFilters({
   };
   const monthStart = `${today.slice(0, 8)}01`;
   const quick: [string, string, string][] = [
-    ["Today", today, today],
-    ["Yesterday", addDays(today, -1), addDays(today, -1)],
-    ["7 days", addDays(today, -6), today],
-    ["30 days", addDays(today, -29), today],
-    ["This month", monthStart, today],
+    [t("today"), today, today],
+    [t("yesterday"), addDays(today, -1), addDays(today, -1)],
+    [t("days", { count: 7 }), addDays(today, -6), today],
+    [t("days", { count: 30 }), addDays(today, -29), today],
+    [t("thisMonth"), monthStart, today],
   ];
   return (
     <div className="mb-4 flex flex-wrap items-center gap-2 print:hidden">
       {(branches.length > 1 || canAll) && (
         <Select value={branch} onValueChange={(v) => go({ branch: v })}>
-          <SelectTrigger className="w-44" aria-label="Branch"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="w-44" aria-label={t("branch")}><SelectValue /></SelectTrigger>
           <SelectContent>
-            {canAll && <SelectItem value="all">All branches</SelectItem>}
+            {canAll && <SelectItem value="all">{t("allBranches")}</SelectItem>}
             {branches.map((b) => <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}
           </SelectContent>
         </Select>
@@ -70,9 +73,9 @@ export function ReportFilters({
       ))}
       {dates === "range" && (
         <>
-          <Input key={`f${from}`} type="date" className="w-40" aria-label="From" defaultValue={from} max={to} onChange={(e) => e.target.value && go({ from: e.target.value })} />
-          <span className="text-sm text-muted-foreground">to</span>
-          <Input key={`t${to}`} type="date" className="w-40" aria-label="To" defaultValue={to} min={from} onChange={(e) => e.target.value && go({ to: e.target.value })} />
+          <Input key={`f${from}`} type="date" className="w-40" aria-label={t("from")} defaultValue={from} max={to} onChange={(e) => e.target.value && go({ from: e.target.value })} />
+          <span className="text-sm text-muted-foreground">{t("to")}</span>
+          <Input key={`t${to}`} type="date" className="w-40" aria-label={t("to")} defaultValue={to} min={from} onChange={(e) => e.target.value && go({ to: e.target.value })} />
           <TogglePills className="flex-wrap gap-1" size="sm" unselected="ghost"
             value={quick.find(([, f, t]) => f === from && t === to)?.[0] ?? ""}
             onValueChange={(label) => { const q = quick.find(([l]) => l === label); if (q) go({ from: q[1], to: q[2] }); }}
@@ -81,11 +84,11 @@ export function ReportFilters({
       )}
       {dates === "asOf" && (
         <label className="flex items-center gap-2 text-sm">
-          As of
+          {t("asOf")}
           <Input key={`a${asOf}`} type="date" className="w-40" defaultValue={asOf} max={today} onChange={(e) => e.target.value && go({ asOf: e.target.value })} />
         </label>
       )}
-      <Button variant="outline" className="ml-auto" onClick={() => window.print()}><Printer /> Print</Button>
+      <Button variant="outline" className="ml-auto" onClick={() => window.print()}><Printer /> {t("print")}</Button>
     </div>
   );
 }

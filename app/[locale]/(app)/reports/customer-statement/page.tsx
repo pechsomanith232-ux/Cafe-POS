@@ -10,13 +10,17 @@ import { listCustomers } from "@/backend/queries/customers";
 import { customerStatement } from "@/backend/queries/reports/ar";
 import { filterProps, readReportFilter, str } from "@/backend/reports/filters";
 import type { Locale } from "next-intl";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 
-export const metadata = { title: "Customer statement · Café POS" };
+export async function generateMetadata({ params }: PageProps<"/[locale]/reports/customer-statement">) {
+  const t = await getTranslations({ locale: (await params).locale as Locale, namespace: "ReportDetail" });
+  return { title: t("customerStatement") };
+}
 
 export default async function CustomerStatementPage({ params, searchParams }: PageProps<"/[locale]/reports/customer-statement">) {
   const { locale } = await params;
   setRequestLocale(locale as Locale); // validated by app/[locale]/layout.tsx
+  const t = await getTranslations("ReportDetail");
   const ctx = await getContext();
   if (!hasPermission(ctx, ctx.branchId, "reports.ar")) return <AccessDenied permission="reports.ar" />;
   const sp = await searchParams;
@@ -26,14 +30,14 @@ export default async function CustomerStatementPage({ params, searchParams }: Pa
   const st = customerId ? await customerStatement(ctx, { customerId, from: f.from, to: f.to }) : null;
   return (
     <>
-      <ReportHeader title={st ? `Statement — ${st.customer.name}` : "Customer statement"} scope={`All branches · ${fmtRange(f.from, f.to)}`} description="Charges to account (debit), refunds to account and payments (credit), with a running balance." />
-      <ReportFilters {...filterProps(f)} branches={[]} canAll={false} selects={[{ name: "customer", label: "Choose a customer", value: customerId ?? "", width: "w-56", options: list.map((c) => ({ value: c.id, label: c.name })) }]} />
-      {!st ? <p className="text-sm text-muted-foreground">Choose a customer.</p> : (
+      <ReportHeader title={st ? t("statementFor", { name: st.customer.name }) : t("customerStatement")} scope={`${t("allBranches")} · ${fmtRange(f.from, f.to)}`} description={t("customerHelp")} />
+      <ReportFilters {...filterProps(f)} branches={[]} canAll={false} selects={[{ name: "customer", label: t("chooseCustomer"), value: customerId ?? "", width: "w-56", options: list.map((c) => ({ value: c.id, label: c.name })) }]} />
+      {!st ? <p className="text-sm text-muted-foreground">{t("chooseCustomerHelp")}</p> : (
         <>
-          <StatTiles tiles={[{ label: "Opening balance", value: usd(st.opening) }, { label: "Closing balance", value: usd(st.closing) }]} />
+          <StatTiles tiles={[{ label: t("openingBalance"), value: usd(st.opening) }, { label: t("closingBalance"), value: usd(st.closing) }]} />
           <ReportTable filename={`customer-statement-${f.from}-${f.to}.csv`} data={st.rows} columns={[
-            { key: "date", header: "Date" }, { key: "kind", header: "Type", labels: { charge: "Charge", refund: "Refund", payment: "Payment" } }, { key: "ref", header: "Ref" },
-            { key: "debit", header: "Debit", kind: "money" }, { key: "credit", header: "Credit", kind: "money" }, { key: "balance", header: "Balance", kind: "money" },
+            { key: "date", header: t("date") }, { key: "kind", header: t("type"), labels: { charge: t("charge"), refund: t("refund"), payment: t("payment") } }, { key: "ref", header: t("ref") },
+            { key: "debit", header: t("debit"), kind: "money" }, { key: "credit", header: t("credit"), kind: "money" }, { key: "balance", header: t("balance"), kind: "money" },
           ]} />
         </>
       )}

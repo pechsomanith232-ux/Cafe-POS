@@ -165,6 +165,19 @@
   table {
     page-break-inside: auto;
   }
+  .report-table table {
+    width: 100%;
+    table-layout: fixed;
+  }
+  .report-table :is(th, td) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    padding: 3px;
+    height: auto;
+  }
+  .report-table th button {
+    text-align: inherit;
+  }
   tr {
     page-break-inside: avoid;
   }

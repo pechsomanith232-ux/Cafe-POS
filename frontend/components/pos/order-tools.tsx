@@ -122,7 +122,7 @@ export function RefundDialog({ orderId, registerId, methods, onClose }: { orderI
             </div>
           )}
           <DialogFooter className="items-center">
-            <span className="mr-auto text-sm">About {usd(estimate.toFixed(2))}</span>
+            <span className="mr-auto text-sm">{t("refundEstimate", { amount: usd(estimate.toFixed(2)) })}</span>
             <Button variant="outline" onClick={onClose}>{t("cancel")}</Button>
             <Button disabled={!picked.length || !reason.trim()} onClick={() => setPin(true)}>{t("refundEllipsis")}</Button>
           </DialogFooter>

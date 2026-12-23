@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Pencil, Plus } from "lucide-react";
 import { useState, useTransition } from "react";
@@ -22,6 +24,7 @@ type FormIn = z.input<typeof branchInput>;
 type FormOut = z.output<typeof branchInput>;
 
 export function BranchesManager({ branches }: { branches: BranchRow[] }) {
+  const t = useTranslations("Settings");
   const [editing, setEditing] = useState<BranchRow | "new" | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -29,18 +32,18 @@ export function BranchesManager({ branches }: { branches: BranchRow[] }) {
     <>
       <div className="mb-4 flex justify-end">
         <Button onClick={() => setEditing("new")}>
-          <Plus /> New branch
+          <Plus /> {t("newBranch")}
         </Button>
       </div>
       <div className="rounded-md border">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Code</TableHead>
-              <TableHead>Name</TableHead>
-              <TableHead>Phone</TableHead>
-              <TableHead>Tax</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>{t("code")}</TableHead>
+              <TableHead>{t("name")}</TableHead>
+              <TableHead>{t("phone")}</TableHead>
+              <TableHead>{t("tax")}</TableHead>
+              <TableHead>{t("status")}</TableHead>
               <TableHead className="w-0" />
             </TableRow>
           </TableHeader>
@@ -51,27 +54,27 @@ export function BranchesManager({ branches }: { branches: BranchRow[] }) {
                 <TableCell>{b.name}</TableCell>
                 <TableCell>{b.phone ?? "—"}</TableCell>
                 <TableCell>
-                  {Number(b.taxRate) > 0 ? `${Number(b.taxRate)}% ${b.taxInclusive ? "incl." : "excl."}` : "Off"}
+                  {Number(b.taxRate) > 0 ? t(b.taxInclusive ? "taxInclusive" : "taxExclusive", { rate: Number(b.taxRate) }) : t("off")}
                 </TableCell>
                 <TableCell>
                   <div className="flex items-center gap-2">
                     <Switch
                       checked={b.isActive}
                       disabled={pending}
-                      aria-label={b.isActive ? "Deactivate branch" : "Activate branch"}
+                      aria-label={b.isActive ? t("deactivateBranch") : t("activateBranch")}
                       onCheckedChange={(on) =>
                         startTransition(async () => {
                           const r = await setBranchActiveAction(b.id, on);
-                          if (r.ok) toast.success(on ? "Branch activated." : "Branch deactivated.");
+                          if (r.ok) toast.success(on ? t("branchActivated") : t("branchDeactivated"));
                           else toast.error(r.error);
                         })
                       }
                     />
-                    <Badge variant={b.isActive ? "secondary" : "outline"}>{b.isActive ? "Active" : "Inactive"}</Badge>
+                    <Badge variant={b.isActive ? "secondary" : "outline"}>{b.isActive ? t("active") : t("inactive")}</Badge>
                   </div>
                 </TableCell>
                 <TableCell>
-                  <Button variant="ghost" size="icon" aria-label={`Edit ${b.name}`} onClick={() => setEditing(b)}>
+                  <Button variant="ghost" size="icon" aria-label={t("edit", { name: b.name })} onClick={() => setEditing(b)}>
                     <Pencil />
                   </Button>
                 </TableCell>
@@ -88,6 +91,8 @@ export function BranchesManager({ branches }: { branches: BranchRow[] }) {
 }
 
 function BranchDialog({ branch, onClose }: { branch: BranchRow | null; onClose: () => void }) {
+  const t = useTranslations("Settings");
+  const common = useTranslations("Common");
   const form = useForm<FormIn, unknown, FormOut>({
     resolver: zodResolver(branchInput),
     defaultValues: {
@@ -106,7 +111,7 @@ function BranchDialog({ branch, onClose }: { branch: BranchRow | null; onClose: 
   async function onSubmit(values: FormOut) {
     const r = branch ? await updateBranchAction(branch.id, values) : await createBranchAction(values);
     if (r.ok) {
-      toast.success(branch ? "Branch saved." : "Branch created.");
+      toast.success(branch ? t("branchSaved") : t("branchCreated"));
       onClose();
     } else toast.error(r.error);
   }
@@ -115,27 +120,27 @@ function BranchDialog({ branch, onClose }: { branch: BranchRow | null; onClose: 
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{branch ? `Edit ${branch.name}` : "New branch"}</DialogTitle>
+          <DialogTitle>{branch ? t("edit", { name: branch.name }) : t("newBranch")}</DialogTitle>
         </DialogHeader>
         <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-3">
           <div className="grid grid-cols-3 gap-3">
-            <Field label="Code" error={errors.code?.message}>
+            <Field label={t("code")} error={errors.code && t("branchCodeFormat")}>
               <Input {...form.register("code")} placeholder="B2" />
             </Field>
             <div className="col-span-2">
-              <Field label="Name" error={errors.name?.message}>
-                <Input {...form.register("name")} placeholder="Riverside" />
+              <Field label={t("name")} error={errors.name && t("branchNameFormat")}>
+                <Input {...form.register("name")} placeholder={t("branchExample")} />
               </Field>
             </div>
           </div>
-          <Field label="Address">
+          <Field label={t("address")}>
             <Input {...form.register("address")} />
           </Field>
-          <Field label="Phone">
+          <Field label={t("phone")}>
             <Input {...form.register("phone")} />
           </Field>
           <div className="grid grid-cols-2 items-end gap-3">
-            <Field label="Tax rate (%)" error={errors.taxRate?.message}>
+            <Field label={t("taxRate")} error={errors.taxRate && t("taxFormat")}>
               <Input {...form.register("taxRate")} inputMode="decimal" />
             </Field>
             <Controller
@@ -144,20 +149,20 @@ function BranchDialog({ branch, onClose }: { branch: BranchRow | null; onClose: 
               render={({ field }) => (
                 <label className="flex h-9 items-center gap-2 text-sm">
                   <Switch checked={field.value ?? true} onCheckedChange={field.onChange} />
-                  Prices include tax
+                  {t("taxIncluded")}
                 </label>
               )}
             />
           </div>
-          <Field label="Receipt header">
+          <Field label={t("receiptHeader")}>
             <Textarea rows={2} {...form.register("receiptHeader")} />
           </Field>
-          <Field label="Receipt footer">
-            <Textarea rows={2} {...form.register("receiptFooter")} placeholder="Thank you! Wi-Fi: …" />
+          <Field label={t("receiptFooter")}>
+            <Textarea rows={2} {...form.register("receiptFooter")} placeholder={t("receiptExample")} />
           </Field>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
-            <Button type="submit" disabled={form.formState.isSubmitting}>Save</Button>
+            <Button type="button" variant="outline" onClick={onClose}>{common("cancel")}</Button>
+            <Button type="submit" disabled={form.formState.isSubmitting}>{common("save")}</Button>
           </DialogFooter>
         </form>
       </DialogContent>

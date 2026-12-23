@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState, useTransition } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { setMyPin } from "@/app/[locale]/(app)/actions";
 import { Button } from "@/frontend/components/ui/button";
@@ -13,6 +13,7 @@ import { authClient } from "@/lib/auth-client";
 /** Change your own password; other devices are signed out. Used on /account and in My Profile. */
 export function PasswordForm() {
   const t = useTranslations("Profile.password");
+  const locale = useLocale();
   const id = useId();
   async function changePassword(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -28,7 +29,7 @@ export function PasswordForm() {
       newPassword,
       revokeOtherSessions: true,
     });
-    if (error) toast.error(error.message ?? t("failed"));
+    if (error) toast.error(locale === "en" ? error.message ?? t("failed") : t("failed"));
     else {
       toast.success(t("changed"));
       formEl.reset();

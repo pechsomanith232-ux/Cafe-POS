@@ -1,5 +1,8 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+import { PAYMENT_METHOD_TYPES } from "@/lib/validators/pos";
+
 import { Pencil, Plus } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { useState, useTransition } from "react";
@@ -20,6 +23,8 @@ import type { DiningTableRow } from "@/backend/queries/pos";
 import { saveBranchPosSettingsAction, saveDiningTableAction, savePaymentMethodAction, setExchangeRateAction } from "./actions";
 
 function TableDialog({ branchId, table, onClose }: { branchId: string; table: DiningTableRow | null; onClose: () => void }) {
+  const t = useTranslations("Settings");
+  const common = useTranslations("Common");
   const router = useRouter();
   const [pending, start] = useTransition();
   const [name, setName] = useState(table?.name ?? "");
@@ -29,32 +34,38 @@ function TableDialog({ branchId, table, onClose }: { branchId: string; table: Di
   const save = () => start(async () => {
     const r = await saveDiningTableAction(table?.id ?? null, { branchId, name, area, seats: seats ? Number(seats) : null, sortOrder: table?.sortOrder ?? 0, isActive });
     if (!r.ok) return void toast.error(r.error);
-    toast.success("Table saved.");
+    toast.success(t("tableSaved"));
     onClose();
     router.refresh();
   });
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-sm">
-        <DialogHeader><DialogTitle>{table ? `Edit ${table.name}` : "New table"}</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle>{table ? t("edit", { name: table.name }) : t("newTable")}</DialogTitle></DialogHeader>
         <div className="grid gap-3">
-          <Field label="Name"><Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. T1" /></Field>
+          <Field label={t("name")}><Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("tableExample")} /></Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Area"><Input value={area} onChange={(e) => setArea(e.target.value)} placeholder="e.g. Terrace" /></Field>
-            <Field label="Seats"><Input inputMode="numeric" value={seats} onChange={(e) => setSeats(e.target.value)} /></Field>
+            <Field label={t("area")}><Input value={area} onChange={(e) => setArea(e.target.value)} placeholder={t("areaExample")} /></Field>
+            <Field label={t("seats")}><Input inputMode="numeric" value={seats} onChange={(e) => setSeats(e.target.value)} /></Field>
           </div>
-          {table && <div className="flex items-center gap-3"><Switch id="t-active" checked={isActive} onCheckedChange={setIsActive} /><Label htmlFor="t-active">Active</Label></div>}
+          {table && <div className="flex items-center gap-3"><Switch id="t-active" checked={isActive} onCheckedChange={setIsActive} /><Label htmlFor="t-active">{t("active")}</Label></div>}
         </div>
-        <DialogFooter><Button variant="outline" onClick={onClose}>Cancel</Button><Button onClick={save} disabled={pending}>Save</Button></DialogFooter>
+        <DialogFooter><Button variant="outline" onClick={onClose}>{common("cancel")}</Button><Button onClick={save} disabled={pending}>{common("save")}</Button></DialogFooter>
       </DialogContent>
     </Dialog>
   );
 }
 
 type Method = { id: string; name: string; type: string; isActive: boolean };
-const TYPES: Record<string, string> = { cash: "Cash", khqr: "KHQR", card: "Card", bank_transfer: "Bank transfer", account: "Charge to account", other: "Other" };
+const methodTypes = { cash: "cashType", card: "cardType", bank_transfer: "bankType", account: "accountType", other: "other" } as const;
+
+function methodTypeLabel(type: string, translate: (key: (typeof methodTypes)[keyof typeof methodTypes]) => string) {
+  return Object.hasOwn(methodTypes, type) ? translate(methodTypes[type as keyof typeof methodTypes]) : type === "khqr" ? "KHQR" : type;
+}
 
 function MethodDialog({ method, onClose }: { method: Method | null; onClose: () => void }) {
+  const t = useTranslations("Settings");
+  const common = useTranslations("Common");
   const router = useRouter();
   const [pending, start] = useTransition();
   const [name, setName] = useState(method?.name ?? "");
@@ -63,32 +74,33 @@ function MethodDialog({ method, onClose }: { method: Method | null; onClose: () 
   const save = () => start(async () => {
     const r = await savePaymentMethodAction(method?.id ?? null, { name, type: type as "cash", isActive });
     if (!r.ok) return void toast.error(r.error);
-    toast.success("Payment method saved.");
+    toast.success(t("methodSaved"));
     onClose();
     router.refresh();
   });
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-sm">
-        <DialogHeader><DialogTitle>{method ? `Edit ${method.name}` : "New payment method"}</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle>{method ? t("edit", { name: method.name }) : t("newMethod")}</DialogTitle></DialogHeader>
         <div className="grid gap-3">
-          <Field label="Name"><Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. ABA Pay" /></Field>
-          <Field label="Type">
+          <Field label={t("name")}><Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("methodExample")} /></Field>
+          <Field label={t("type")}>
             <Select value={type} onValueChange={setType}>
-              <SelectTrigger className="w-full" aria-label="Type"><SelectValue /></SelectTrigger>
-              <SelectContent>{Object.entries(TYPES).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}</SelectContent>
+              <SelectTrigger className="w-full" aria-label={t("type")}><SelectValue /></SelectTrigger>
+              <SelectContent>{PAYMENT_METHOD_TYPES.map((k) => <SelectItem key={k} value={k}>{methodTypeLabel(k, t)}</SelectItem>)}</SelectContent>
             </Select>
           </Field>
-          {method && <div className="flex items-center gap-3"><Switch id="m-active" checked={isActive} onCheckedChange={setIsActive} /><Label htmlFor="m-active">Active</Label></div>}
-          <p className="text-xs text-muted-foreground">Only Cash counts toward the drawer; only Cash can give change.</p>
+          {method && <div className="flex items-center gap-3"><Switch id="m-active" checked={isActive} onCheckedChange={setIsActive} /><Label htmlFor="m-active">{t("active")}</Label></div>}
+          <p className="text-xs text-muted-foreground">{t("cashHelp")}</p>
         </div>
-        <DialogFooter><Button variant="outline" onClick={onClose}>Cancel</Button><Button onClick={save} disabled={pending}>Save</Button></DialogFooter>
+        <DialogFooter><Button variant="outline" onClick={onClose}>{common("cancel")}</Button><Button onClick={save} disabled={pending}>{common("save")}</Button></DialogFooter>
       </DialogContent>
     </Dialog>
   );
 }
 
 function DrawerRules({ branchId, settings }: { branchId: string; settings: BranchSettings }) {
+  const t = useTranslations("Settings");
   const router = useRouter();
   const [threshold, setThreshold] = useState(settings.varianceThreshold);
   const [pin, setPin] = useState(settings.variancePinRequired);
@@ -98,19 +110,19 @@ function DrawerRules({ branchId, settings }: { branchId: string; settings: Branc
   const save = () => start(async () => {
     const r = await saveBranchPosSettingsAction({ branchId, varianceThreshold: threshold, variancePinRequired: pin, allowNegativeStock: negative, kitchenEnabled: kitchen });
     if (!r.ok) return void toast.error(r.error);
-    toast.success("Saved.");
+    toast.success(t("saved"));
     router.refresh();
   });
   return (
     <Card>
-      <CardHeader><CardTitle>Cash drawer, stock and kitchen</CardTitle></CardHeader>
+      <CardHeader><CardTitle>{t("drawerRules")}</CardTitle></CardHeader>
       <CardContent className="grid gap-3">
-        <div className="flex items-center gap-3"><Switch id="v-pin" checked={pin} onCheckedChange={setPin} /><Label htmlFor="v-pin">Closing a shift with a cash difference needs a manager&apos;s PIN</Label></div>
-        <Field label="…when the difference is more than (USD)"><Input aria-label="Variance threshold" inputMode="decimal" value={threshold} disabled={!pin} onChange={(e) => setThreshold(e.target.value)} /></Field>
-        <p className="text-xs text-muted-foreground">With the PIN off, the shift still closes and the difference is recorded in the Z report and the audit log.</p>
-        <div className="flex items-center gap-3"><Switch id="neg" checked={negative} onCheckedChange={setNegative} /><Label htmlFor="neg">Allow selling when stock would go below zero (shows a warning)</Label></div>
-        <div className="flex items-center gap-3"><Switch id="kitchen" checked={kitchen} onCheckedChange={setKitchen} /><Label htmlFor="kitchen">Use the kitchen screen (off: orders go straight to payment, nothing is sent to the kitchen)</Label></div>
-        <div><Button onClick={save} disabled={pending}>Save rules</Button></div>
+        <div className="flex items-center gap-3"><Switch id="v-pin" checked={pin} onCheckedChange={setPin} /><Label htmlFor="v-pin">{t("variancePin")}</Label></div>
+        <Field label={t("varianceUsd")}><Input aria-label={t("variance")} inputMode="decimal" value={threshold} disabled={!pin} onChange={(e) => setThreshold(e.target.value)} /></Field>
+        <p className="text-xs text-muted-foreground">{t("varianceHelp")}</p>
+        <div className="flex items-center gap-3"><Switch id="neg" checked={negative} onCheckedChange={setNegative} /><Label htmlFor="neg">{t("allowNegative")}</Label></div>
+        <div className="flex items-center gap-3"><Switch id="kitchen" checked={kitchen} onCheckedChange={setKitchen} /><Label htmlFor="kitchen">{t("kitchenEnabled")}</Label></div>
+        <div><Button onClick={save} disabled={pending}>{t("saveRules")}</Button></div>
       </CardContent>
     </Card>
   );
@@ -120,6 +132,8 @@ export function PosSettings({ branchId, tables, khrRate, history, methods, setti
   branchId: string; tables: DiningTableRow[]; khrRate: string | null;
   history: { id: string; currencyCode: string; rate: string; effectiveFrom: string; byName: string | null }[]; methods: Method[]; settings: BranchSettings;
 }) {
+  const t = useTranslations("Settings");
+  const common = useTranslations("Common");
   const [editingMethod, setEditingMethod] = useState<Method | null | "new">(null);
   const router = useRouter();
   const [editing, setEditing] = useState<DiningTableRow | null | "new">(null);
@@ -128,37 +142,37 @@ export function PosSettings({ branchId, tables, khrRate, history, methods, setti
   const saveRate = () => start(async () => {
     const r = await setExchangeRateAction({ branchId, currencyCode: "KHR", rate: rate.trim() });
     if (!r.ok) return void toast.error(r.error);
-    toast.success("Exchange rate saved. It applies from now on.");
+    toast.success(t("rateSaved"));
     router.refresh();
   });
   return (
     <div className="grid gap-4 lg:grid-cols-[22rem_minmax(0,1fr)]">
       <Card>
         <CardHeader>
-          <CardTitle>Exchange rate</CardTitle>
-          <CardDescription>Riel per 1 USD, used to show totals in KHR. Current: {khrRate ? `${num(khrRate, 0)}៛` : "not set"}.</CardDescription>
+          <CardTitle>{t("exchangeRate")}</CardTitle>
+          <CardDescription>{khrRate ? t("rateHelp", { rate: `${num(khrRate, 0)}៛` }) : t("rateNotSet")}</CardDescription>
         </CardHeader>
         <CardContent className="flex items-end gap-2">
-          <Field label="KHR per USD"><Input aria-label="KHR per USD" inputMode="decimal" value={rate} onChange={(e) => setRate(e.target.value)} /></Field>
-          <Button onClick={saveRate} disabled={pending || !rate.trim() || Number(rate) === Number(khrRate)}>Save</Button>
+          <Field label={t("rielPerUsd")}><Input aria-label={t("rielPerUsd")} inputMode="decimal" value={rate} onChange={(e) => setRate(e.target.value)} /></Field>
+          <Button onClick={saveRate} disabled={pending || !rate.trim() || Number(rate) === Number(khrRate)}>{common("save")}</Button>
         </CardContent>
       </Card>
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle>Tables</CardTitle>
-          <Button size="sm" onClick={() => setEditing("new")}><Plus /> New table</Button>
+          <CardTitle>{t("tables")}</CardTitle>
+          <Button size="sm" onClick={() => setEditing("new")}><Plus /> {t("newTable")}</Button>
         </CardHeader>
         <CardContent>
           <Table>
-            <TableHeader><TableRow><TableHead>Table</TableHead><TableHead>Area</TableHead><TableHead className="text-right">Seats</TableHead><TableHead /></TableRow></TableHeader>
+            <TableHeader><TableRow><TableHead>{t("table")}</TableHead><TableHead>{t("area")}</TableHead><TableHead className="text-right">{t("seats")}</TableHead><TableHead /></TableRow></TableHeader>
             <TableBody>
-              {tables.length === 0 && <TableRow><TableCell colSpan={4} className="text-center text-muted-foreground">No tables yet — add them for dine-in orders.</TableCell></TableRow>}
-              {tables.map((t) => (
-                <TableRow key={t.id}>
-                  <TableCell className="font-medium">{t.name} {!t.isActive && <Badge variant="outline">Inactive</Badge>}</TableCell>
-                  <TableCell>{t.area ?? "—"}</TableCell>
-                  <TableCell className="text-right">{t.seats ?? "—"}</TableCell>
-                  <TableCell className="text-right"><Button variant="ghost" size="icon" aria-label={`Edit ${t.name}`} onClick={() => setEditing(t)}><Pencil /></Button></TableCell>
+              {tables.length === 0 && <TableRow><TableCell colSpan={4} className="text-center text-muted-foreground">{t("noTables")}</TableCell></TableRow>}
+              {tables.map((row) => (
+                <TableRow key={row.id}>
+                  <TableCell className="font-medium">{row.name} {!row.isActive && <Badge variant="outline">{t("inactive")}</Badge>}</TableCell>
+                  <TableCell>{row.area ?? "—"}</TableCell>
+                  <TableCell className="text-right">{row.seats ?? "—"}</TableCell>
+                  <TableCell className="text-right"><Button variant="ghost" size="icon" aria-label={t("edit", { name: row.name })} onClick={() => setEditing(row)}><Pencil /></Button></TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -168,18 +182,18 @@ export function PosSettings({ branchId, tables, khrRate, history, methods, setti
       <DrawerRules branchId={branchId} settings={settings} />
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
-          <div><CardTitle>Payment methods</CardTitle><p className="text-sm text-muted-foreground">For this branch only.</p></div>
-          <Button size="sm" onClick={() => setEditingMethod("new")}><Plus /> New method</Button>
+          <div><CardTitle>{t("methods")}</CardTitle><p className="text-sm text-muted-foreground">{t("branchOnly")}</p></div>
+          <Button size="sm" onClick={() => setEditingMethod("new")}><Plus /> {t("addMethod")}</Button>
         </CardHeader>
         <CardContent>
           <Table>
-            <TableHeader><TableRow><TableHead>Method</TableHead><TableHead>Type</TableHead><TableHead /></TableRow></TableHeader>
+            <TableHeader><TableRow><TableHead>{t("method")}</TableHead><TableHead>{t("type")}</TableHead><TableHead /></TableRow></TableHeader>
             <TableBody>
               {methods.map((m) => (
                 <TableRow key={m.id}>
-                  <TableCell className="font-medium">{m.name} {!m.isActive && <Badge variant="outline">Inactive</Badge>}</TableCell>
-                  <TableCell>{TYPES[m.type] ?? m.type}</TableCell>
-                  <TableCell className="text-right"><Button variant="ghost" size="icon" aria-label={`Edit ${m.name}`} onClick={() => setEditingMethod(m)}><Pencil /></Button></TableCell>
+                  <TableCell className="font-medium">{m.name} {!m.isActive && <Badge variant="outline">{t("inactive")}</Badge>}</TableCell>
+                  <TableCell>{methodTypeLabel(m.type, t)}</TableCell>
+                  <TableCell className="text-right"><Button variant="ghost" size="icon" aria-label={t("edit", { name: m.name })} onClick={() => setEditingMethod(m)}><Pencil /></Button></TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -187,17 +201,17 @@ export function PosSettings({ branchId, tables, khrRate, history, methods, setti
         </CardContent>
       </Card>
       <Card className="lg:col-span-2">
-        <CardHeader><CardTitle>Exchange rate history</CardTitle></CardHeader>
+        <CardHeader><CardTitle>{t("rateHistory")}</CardTitle></CardHeader>
         <CardContent>
           <Table>
-            <TableHeader><TableRow><TableHead>From</TableHead><TableHead>Currency</TableHead><TableHead className="text-right">Rate per $1</TableHead><TableHead>Set by</TableHead></TableRow></TableHeader>
+            <TableHeader><TableRow><TableHead>{t("effectiveFrom")}</TableHead><TableHead>{t("currency")}</TableHead><TableHead className="text-right">{t("ratePerUsd")}</TableHead><TableHead>{t("setBy")}</TableHead></TableRow></TableHeader>
             <TableBody>
               {history.map((h) => (
                 <TableRow key={h.id}>
                   <TableCell>{new Date(h.effectiveFrom).toLocaleString("en-GB", { timeZone: "Asia/Phnom_Penh", dateStyle: "short", timeStyle: "short" })}</TableCell>
                   <TableCell>{h.currencyCode}</TableCell>
                   <TableCell className="text-right tabular-nums">{num(h.rate, 2)}</TableCell>
-                  <TableCell>{h.byName ?? "Default"}</TableCell>
+                  <TableCell>{h.byName ?? t("default")}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

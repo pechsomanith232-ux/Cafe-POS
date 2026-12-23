@@ -1,3 +1,4 @@
+import { paymentMethodLabel } from "@/lib/payment-method-label";
 import { ReportFilters } from "@/frontend/components/reports/report-filters";
 import { ReportHeader, fmtRange } from "@/frontend/components/reports/report-header";
 import { ReportTable } from "@/frontend/components/reports/report-table";
@@ -9,13 +10,18 @@ import { usd } from "@/lib/format";
 import { directPurchases } from "@/backend/queries/reports/purchasing";
 import { filterProps, readReportFilter } from "@/backend/reports/filters";
 import type { Locale } from "next-intl";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 
-export const metadata = { title: "Direct purchases · Café POS" };
+export async function generateMetadata({ params }: PageProps<"/[locale]/reports/direct-purchases">) {
+  const t = await getTranslations({ locale: (await params).locale as Locale, namespace: "ReportDetail" });
+  return { title: t("directPurchases") };
+}
 
 export default async function DirectPurchasesPage({ params, searchParams }: PageProps<"/[locale]/reports/direct-purchases">) {
   const { locale } = await params;
   setRequestLocale(locale as Locale); // validated by app/[locale]/layout.tsx
+  const t = await getTranslations("ReportDetail");
+  const methodsT = await getTranslations("PaymentMethods");
   const ctx = await getContext();
   const f = readReportFilter(ctx, await searchParams, "reports.ap");
   if (!f.branches.length) return <AccessDenied permission="reports.ap" />;
@@ -24,15 +30,15 @@ export default async function DirectPurchasesPage({ params, searchParams }: Page
   const drawer = toMoneyString(rows.filter((r) => r.paidFromDrawer).reduce((a, r) => a.plus(r.total), dec(0)));
   return (
     <>
-      <ReportHeader title="Direct purchases" scope={`${f.branchLabel} · ${fmtRange(f.from, f.to)}`} description="Pay-now purchases by receipt date." />
+      <ReportHeader title={t("directPurchases")} scope={`${f.branch === "all" ? t("allBranches") : f.branchLabel} · ${fmtRange(f.from, f.to)}`} description={t("directHelp")} />
       <ReportFilters {...filterProps(f)} />
-      <StatTiles tiles={[{ label: "Total", value: usd(total) }, { label: "Paid from the drawer", value: usd(drawer) }, { label: "Purchases", value: String(rows.length) }]} />
-      <ReportTable filename={`direct-purchases-${f.from}-${f.to}.csv`} data={rows} columns={[
-        { key: "date", header: "Date" }, { key: "ref", header: "Receipt", link: { prefix: "/purchasing/receipts/", key: "id" } },
-        ...(f.branch === "all" ? [{ key: "branch", header: "Branch" }] : []),
-        { key: "supplier", header: "Supplier" }, { key: "total", header: "Total", kind: "money" },
-        { key: "method", header: "Paid by" }, { key: "currency", header: "Currency" }, { key: "amount", header: "Amount paid", kind: "qty" },
-        { key: "paidFromDrawer", header: "From drawer", kind: "bool" },
+      <StatTiles tiles={[{ label: t("total"), value: usd(total) }, { label: t("paidDrawer"), value: usd(drawer) }, { label: t("purchases"), value: String(rows.length) }]} />
+      <ReportTable filename={`direct-purchases-${f.from}-${f.to}.csv`} data={rows.map((row) => ({ ...row, method: row.method ? paymentMethodLabel(row.method, methodsT) : null }))} columns={[
+        { key: "date", header: t("date") }, { key: "ref", header: t("receipt"), link: { prefix: "/purchasing/receipts/", key: "id" } },
+        ...(f.branch === "all" ? [{ key: "branch", header: t("branch") }] : []),
+        { key: "supplier", header: t("supplier") }, { key: "total", header: t("total"), kind: "money" },
+        { key: "method", header: t("paidBy") }, { key: "currency", header: t("currency") }, { key: "amount", header: t("amountPaid"), kind: "qty" },
+        { key: "paidFromDrawer", header: t("fromDrawer"), kind: "bool" },
       ]} />
     </>
   );

@@ -61,16 +61,57 @@ price. The English form showed the same price at desktop width. TypeScript,
 menu lint, six translation unit checks and 15 menu integration tests passed.
 The existing Next.js development prerender warning appeared during browser testing.
 
-## Remaining English text
+## Phase 4 Customers
 
-This source review covers visible labels, placeholders and actions. It does
-not cover every runtime error, user-entered value or generated report.
+Customer lists, create and edit forms, account balances, payment collection,
+overdue balances and CSV headings use English and Khmer. Payment forms
+show the current balance when reopened. Customer names, custom payment method
+names and stored notes retain their wording. Unrecognized server errors use a
+general Khmer message.
 
-| Area | Forms to check in Khmer | Source files |
-| --- | --- | --- |
-| Customers | Customer details and payment collection | `customer-dialog.tsx`, `receive-payment.tsx` |
-| Settings | Branches, roles and POS settings | `branches-manager.tsx`, `roles-manager.tsx`, `pos-settings.tsx` |
-| POS and reports | Order estimate and report filters | `order-tools.tsx`, `report-filters.tsx` |
+Edge verified the empty account at phone width, a $5 account charge, a rejected
+zero payment in Khmer, and two $1 payments with confirmations in Khmer and
+English. The account and overdue report agreed on the remaining balances of
+$4 and $3. TypeScript, customer lint, six translation unit checks and seven
+customer integration tests passed. The existing Next.js development prerender
+warning appeared during the browser run.
 
-To check a form, open it in Khmer, submit empty and invalid values, and
-check labels, hints, errors, accessible names and confirmation messages.
+## Phase 5 Settings
+
+Branch, role and POS preferences use English and Khmer. The permission matrix
+translates descriptions while retaining permission keys and stored role names.
+Existing store profile, staff and account translations now cover more validation
+and manager PIN feedback. Unknown server errors use a general Khmer message.
+
+Edge verified the duplicate branch code error in Khmer at phone width, the
+locked Owner role and unchanged permission identifiers, and a store name saved
+in Khmer and reopened in English. The existing store-profile browser test,
+TypeScript, Settings lint, six translation unit checks and 13 role and user
+integration tests passed. The existing Next.js development prerender warning
+appeared during the browser runs.
+
+## Phases 6 and 7 Reports and final review
+
+Report headings, filters, empty states, column labels and CSV headings use
+English and Khmer. Built-in movement, order and payment labels follow the
+selected language. Printable reports hide the report navigation and wrap table
+headings to fit the page. The POS refund estimate and kitchen loading message
+also follow the active language.
+
+The cross-module browser workflow received Fresh Milk, used 200 ml in a recipe,
+recorded a sale and found it in the sales report. Switching languages
+preserved the route, branch and date filters, and row values. The Khmer report
+table fit the print viewport. A second browser check loaded all 16 Khmer report
+routes and verified their headings.
+
+TypeScript, lint and 152 unit tests passed. All 21 browser tests and 249
+integration tests passed across the full runs and targeted reruns. The till
+check now selects its own order in shared test data. The permission matrix
+supplies the default locale when invoking actions outside Next.js. The existing
+Next.js prerender and TanStack Table warnings remain.
+
+## Remaining review
+
+A fluent Khmer wording review is still pending. An exhaustive review of every
+runtime error was outside the form audit. User-entered names, notes and custom
+labels are displayed as stored.
