@@ -6,31 +6,34 @@ import { getContext } from "@/backend/context";
 import { usageVariance } from "@/backend/queries/reports/inventory";
 import { filterProps, readReportFilter } from "@/backend/reports/filters";
 import type { Locale } from "next-intl";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 
-export const metadata = { title: "Theoretical vs actual usage · Café POS" };
+export async function generateMetadata({ params }: PageProps<"/[locale]/reports/usage">) {
+  const t = await getTranslations({ locale: (await params).locale as Locale, namespace: "ReportDetail" });
+  return { title: t("usage") };
+}
 
 export default async function UsagePage({ params, searchParams }: PageProps<"/[locale]/reports/usage">) {
   const { locale } = await params;
   setRequestLocale(locale as Locale); // validated by app/[locale]/layout.tsx
+  const t = await getTranslations("ReportDetail");
   const ctx = await getContext();
   const f = readReportFilter(ctx, await searchParams, "reports.inventory");
   if (!f.branches.length) return <AccessDenied permission="reports.inventory" />;
   const rows = await usageVariance(ctx, f);
   return (
     <>
-      <ReportHeader title="Theoretical vs actual usage" scope={`${f.branchLabel} · ${fmtRange(f.from, f.to)}`} />
+      <ReportHeader title={t("usage")} scope={`${f.branch === "all" ? t("allBranches") : f.branchLabel} · ${fmtRange(f.from, f.to)}`} />
       <div className="mb-4 max-w-3xl text-sm text-muted-foreground print:hidden">
-        <p><b>Recorded</b>: recipe usage the POS deducted. <b>Estimated</b>: recipe usage of sales that don&apos;t deduct stock (from today&apos;s recipes).
-          <b> Adjustments</b>: waste and other write-offs. <b>Count variance</b>: stock count corrections (negative = shortage).
-          <b> Actual</b> = recorded + adjustments − count variance. <b>Variance</b> = actual − (recorded + estimated), shown only for items counted in the period. All in base units.</p>
+        <p>{t("usageHelp")}</p>
+        <p className="mt-1">{t("usageFormula")}</p>
       </div>
       <ReportFilters {...filterProps(f)} />
       <ReportTable filename={`usage-variance-${f.from}-${f.to}.csv`} data={rows} columns={[
-        { key: "item", header: "Item" }, { key: "unit", header: "Unit" },
-        { key: "recorded", header: "Recorded", kind: "qty" }, { key: "estimated", header: "Estimated", kind: "qty" },
-        { key: "adjustments", header: "Adjustments", kind: "qty" }, { key: "countVariance", header: "Count variance", kind: "qty" },
-        { key: "actual", header: "Actual", kind: "qty" }, { key: "variance", header: "Variance", kind: "qty" }, { key: "varianceValue", header: "Variance value", kind: "money" },
+        { key: "item", header: t("item") }, { key: "unit", header: t("unit") },
+        { key: "recorded", header: t("recorded"), kind: "qty" }, { key: "estimated", header: t("estimated"), kind: "qty" },
+        { key: "adjustments", header: t("adjustments"), kind: "qty" }, { key: "countVariance", header: t("countVariance"), kind: "qty" },
+        { key: "actual", header: t("actual"), kind: "qty" }, { key: "variance", header: t("variance"), kind: "qty" }, { key: "varianceValue", header: t("varianceValue"), kind: "money" },
       ]} />
     </>
   );

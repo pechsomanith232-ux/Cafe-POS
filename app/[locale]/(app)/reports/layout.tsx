@@ -20,7 +20,7 @@ export default async function ReportsLayout({ params, children }: LayoutProps<"/
     .map((g) => ({ key: g.key, items: g.items.filter((i) => canSee(ctx, i.perm)).map(({ key, href }) => ({ key, href })) }))
     .filter((g) => g.items.length);
   return (
-    <div className="grid gap-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
+    <div className="grid gap-6 lg:grid-cols-[17rem_minmax(0,1fr)] print:block">
       {groups.length > 0 && <ReportLibraryNav groups={groups} />}
       <div className="min-w-0">{children}</div>
     </div>

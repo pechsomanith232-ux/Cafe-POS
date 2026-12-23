@@ -58,12 +58,14 @@ export function ReportTable({ columns, data, filename, emptyText, searchPlacehol
     meta: { className: numeric(c) ? "text-right tabular-nums" : undefined },
   }));
   return (
-    <DataTable columns={defs} data={data} pageSize={5000} emptyText={emptyText ?? common("period")} searchPlaceholder={searchPlaceholder}
+    <div className="report-table min-w-0">
+      <DataTable columns={defs} data={data} pageSize={5000} emptyText={emptyText ?? common("period")} searchPlaceholder={searchPlaceholder}
       csv={{ filename, columns: columns.map((c) => ({ header: c.header, value: (r: Row) => {
         const v = r[c.key];
         if (c.labels && typeof v === "string") return c.labels[v] ?? v;
         if (c.kind === "bool" && typeof v === "boolean") return bool(v);
         return v as string | number | null | undefined;
       } })) }} />
+    </div>
   );
 }

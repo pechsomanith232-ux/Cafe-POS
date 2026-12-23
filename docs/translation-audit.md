@@ -90,14 +90,28 @@ TypeScript, Settings lint, six translation unit checks and 13 role and user
 integration tests passed. The existing Next.js development prerender warning
 appeared during the browser runs.
 
-## Remaining English text
+## Phases 6 and 7 Reports and final review
 
-This source review covers visible labels, placeholders and actions. It does
-not cover every runtime error, user-entered value or generated report.
+Report headings, filters, empty states, column labels and CSV headings use
+English and Khmer. Built-in movement, order and payment labels follow the
+selected language. Printable reports hide the report navigation and wrap table
+headings to fit the page. The POS refund estimate and kitchen loading message
+also follow the active language.
 
-| Area | Forms to check in Khmer | Source files |
-| --- | --- | --- |
-| POS and reports | Order estimate and report filters | `order-tools.tsx`, `report-filters.tsx` |
+The cross-module browser workflow received Fresh Milk, used 200 ml in a recipe,
+recorded a sale and found it in the sales report. Switching languages
+preserved the route, branch and date filters, and row values. The Khmer report
+table fit the print viewport. A second browser check loaded all 16 Khmer report
+routes and verified their headings.
 
-To check a form, open it in Khmer, submit empty and invalid values, and
-check labels, hints, errors, accessible names and confirmation messages.
+TypeScript, lint and 152 unit tests passed. All 21 browser tests and 249
+integration tests passed across the full runs and targeted reruns. The till
+check now selects its own order in shared test data. The permission matrix
+supplies the default locale when invoking actions outside Next.js. The existing
+Next.js prerender and TanStack Table warnings remain.
+
+## Remaining review
+
+A fluent Khmer wording review is still pending. An exhaustive review of every
+runtime error was outside the form audit. User-entered names, notes and custom
+labels are displayed as stored.

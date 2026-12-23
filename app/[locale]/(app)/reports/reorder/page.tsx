@@ -8,11 +8,15 @@ import { filterProps, readReportFilter } from "@/backend/reports/filters";
 import type { Locale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
-export const metadata = { title: "Low stock & reorder · Café POS" };
+export async function generateMetadata({ params }: PageProps<"/[locale]/reports/reorder">) {
+  const t = await getTranslations({ locale: (await params).locale as Locale, namespace: "ReportDetail" });
+  return { title: t("reorder") };
+}
 
 export default async function ReorderPage({ params, searchParams }: PageProps<"/[locale]/reports/reorder">) {
   const { locale } = await params;
   setRequestLocale(locale as Locale); // validated by app/[locale]/layout.tsx
+  const t = await getTranslations("ReportDetail");
   const common = await getTranslations("Common");
   const ctx = await getContext();
   const f = readReportFilter(ctx, await searchParams, "reports.inventory");
@@ -20,15 +24,15 @@ export default async function ReorderPage({ params, searchParams }: PageProps<"/
   const rows = await reorderReport(ctx, { branch: f.branch });
   return (
     <>
-      <ReportHeader title="Low stock & suggested reorder" scope={`${f.branchLabel} · now`}
-        description="Items at or below their reorder level. The suggestion brings stock up to twice the reorder level, valued at the last purchase cost." />
+      <ReportHeader title={t("reorder")} scope={`${f.branch === "all" ? t("allBranches") : f.branchLabel} · ${t("now")}`}
+        description={t("reorderHelp")} />
       <ReportFilters {...filterProps(f)} dates="none" />
       <ReportTable filename="reorder.csv" data={rows} emptyText={common("noLowStock")} columns={[
-        ...(f.branch === "all" ? [{ key: "branch", header: "Branch" }] : []),
-        { key: "item", header: "Item" }, { key: "unit", header: "Unit" },
-        { key: "onHand", header: "On hand", kind: "qty" }, { key: "reorderLevel", header: "Reorder level", kind: "qty" },
-        { key: "suggested", header: "Suggested order", kind: "qty" }, { key: "suggestedValue", header: "Est. cost", kind: "money" },
-        { key: "lastSupplier", header: "Last supplier" },
+        ...(f.branch === "all" ? [{ key: "branch", header: t("branch") }] : []),
+        { key: "item", header: t("item") }, { key: "unit", header: t("unit") },
+        { key: "onHand", header: t("onHand"), kind: "qty" }, { key: "reorderLevel", header: t("reorderLevel"), kind: "qty" },
+        { key: "suggested", header: t("suggestedOrder"), kind: "qty" }, { key: "suggestedValue", header: t("estimatedCost"), kind: "money" },
+        { key: "lastSupplier", header: t("lastSupplier") },
       ]} />
     </>
   );

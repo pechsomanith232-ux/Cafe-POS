@@ -13,7 +13,7 @@ export function ReportLibraryNav({ groups }: { groups: LibraryGroup[] }) {
   const t = useTranslations("ReportsLibrary");
   const pathname = usePathname();
   return (
-    <nav aria-label={t("listLabel")} className="rounded-lg border bg-card p-2 shadow-sm lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto">
+    <nav aria-label={t("listLabel")} className="rounded-lg border bg-card p-2 shadow-sm lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto print:hidden">
       {groups.map((g) => (
         <div key={g.key} className="py-1">
           <div className="px-3 pt-2 pb-1 text-xs font-medium tracking-wide text-muted-foreground uppercase">{t(`groups.${g.key}`)}</div>

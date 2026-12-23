@@ -8,13 +8,17 @@ import { hasPermission } from "@/backend/permissions";
 import { branchComparison } from "@/backend/queries/reports/sales";
 import { filterProps, readReportFilter } from "@/backend/reports/filters";
 import type { Locale } from "next-intl";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 
-export const metadata = { title: "Branch comparison · Café POS" };
+export async function generateMetadata({ params }: PageProps<"/[locale]/reports/branches">) {
+  const t = await getTranslations({ locale: (await params).locale as Locale, namespace: "ReportDetail" });
+  return { title: t("branchComparison") };
+}
 
 export default async function BranchComparisonPage({ params, searchParams }: PageProps<"/[locale]/reports/branches">) {
   const { locale } = await params;
   setRequestLocale(locale as Locale); // validated by app/[locale]/layout.tsx
+  const t = await getTranslations("ReportDetail");
   const ctx = await getContext();
   if (!hasPermission(ctx, ctx.branchId, "reports.all_branches")) return <AccessDenied permission="reports.all_branches" />;
   const f = readReportFilter(ctx, await searchParams, "reports.profit");
@@ -22,16 +26,16 @@ export default async function BranchComparisonPage({ params, searchParams }: Pag
   const rows = await branchComparison(ctx, { ...f, branch: "all" });
   return (
     <>
-      <ReportHeader title="Branch comparison" scope={`All branches · ${fmtRange(f.from, f.to)}`} description="Net sales are after refunds and exclude tax; COGS comes from the stock ledger." />
+      <ReportHeader title={t("branchComparison")} scope={`${t("allBranches")} · ${fmtRange(f.from, f.to)}`} description={t("branchHelp")} />
       <ReportFilters {...filterProps(f)} branches={[]} canAll={false} />
       <div className="mb-6 grid gap-6 rounded-lg border bg-card p-4 md:grid-cols-2">
-        <BranchBars title="Net sales" rows={rows.map((r) => ({ branch: r.branch, value: r.netSales }))} />
-        <BranchBars title="Gross profit" rows={rows.map((r) => ({ branch: r.branch, value: r.grossProfit }))} />
+        <BranchBars title={t("netSales")} rows={rows.map((r) => ({ branch: r.branch, value: r.netSales }))} />
+        <BranchBars title={t("grossProfit")} rows={rows.map((r) => ({ branch: r.branch, value: r.grossProfit }))} />
       </div>
       <ReportTable filename={`branch-comparison-${f.from}-${f.to}.csv`} data={rows} columns={[
-        { key: "branch", header: "Branch" }, { key: "orders", header: "Orders", kind: "int" },
-        { key: "netSales", header: "Net sales", kind: "money" }, { key: "avgTicket", header: "Avg ticket", kind: "money" },
-        { key: "cogs", header: "COGS", kind: "money" }, { key: "grossProfit", header: "Gross profit", kind: "money" }, { key: "marginPct", header: "Margin", kind: "pct" },
+        { key: "branch", header: t("branch") }, { key: "orders", header: t("orders"), kind: "int" },
+        { key: "netSales", header: t("netSales"), kind: "money" }, { key: "avgTicket", header: t("avgTicket"), kind: "money" },
+        { key: "cogs", header: t("cogs"), kind: "money" }, { key: "grossProfit", header: t("grossProfit"), kind: "money" }, { key: "marginPct", header: t("margin"), kind: "pct" },
       ]} />
     </>
   );

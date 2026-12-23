@@ -11,5 +11,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function KitchenLayout({ params, children }: LayoutProps<"/[locale]/kitchen">) {
   const { locale } = await params;
   setRequestLocale(locale as Locale); // validated by app/[locale]/layout.tsx
-  return <Suspense fallback={<div className="p-6 text-sm text-muted-foreground">Loading kitchen…</div>}>{children}</Suspense>;
+  const t = await getTranslations("Common");
+  return <Suspense fallback={<div className="p-6 text-sm text-muted-foreground">{t("loading")}</div>}>{children}</Suspense>;
 }

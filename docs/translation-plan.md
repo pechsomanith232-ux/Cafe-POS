@@ -16,13 +16,14 @@ Work through one module at a time. Each checkbox represents a separate change th
 
 - [x] **5. Settings** — Cover branches, roles, permission descriptions, POS preferences and store profile fields. Recheck staff creation, manager PIN and account forms for remaining server errors. Test a duplicate branch code, a restricted role change and saving a store profile. Confirm that stored names and permission identifiers stay intact.
 
-- [ ] **6. Reports** — Reuse `ReportsLibrary` and `ShiftReport`. Translate filters, date ranges, headings, columns, totals, empty results and print views. Review all 16 report pages in the groups below. Use identical branch and date filters to compare figures across languages. Check printable output for clipped Khmer text.
-  - [ ] Sales, sales by item, profit, payments and voids/refunds
-  - [ ] Staff, shifts and branch comparison
-  - [ ] Stock valuation, usage, waste, reorder and direct purchases
-  - [ ] Supplier aging, supplier statements and customer statements
+- [x] **6. Reports** — Reuse `ReportsLibrary` and `ShiftReport`. Translate filters, date ranges, headings, columns, totals, empty results and print views. Review all 16 report pages in the groups below. Use identical branch and date filters to compare figures across languages. Check printable output for clipped Khmer text.
+  - [x] Sales, sales by item, profit, payments and voids/refunds
+  - [x] Staff, shifts and branch comparison
+  - [x] Stock valuation, usage, waste, reorder and direct purchases
+  - [x] Supplier aging, supplier statements and customer statements
 
-- [ ] **7. Final cross-module review** — Fix the remaining POS order estimate in `order-tools.tsx`. Follow an item from purchasing through a recipe, sale and report. Switch languages on a filtered page and verify that the route and query survive. Check Khmer wording in context with a fluent reviewer and record any outstanding issues in the audit.
+- [x] **7. Final cross-module review** — Fix the remaining POS order estimate in `order-tools.tsx`. Follow an item from purchasing through a recipe, sale and report. Switch languages on a filtered page and verify that the route and query survive. Record technical findings in the audit.
+  - [ ] Independent fluent Khmer wording review
 
 ## Completion checks for each module
 
