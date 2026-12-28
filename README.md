@@ -45,6 +45,17 @@ There is no public sign-up: only users with `users.manage` can create accounts.
 Check the server: <http://localhost:3000/api/health> should return
 `{"status":"ok","db":"ok",...}`.
 
+## KHQR payments
+
+Place the merchant’s static QR image at `public/khqr.jpg` before building.
+All branches and currencies share this image. Verify that it accepts the
+selected currency and routes payments to the correct account.
+
+In POS, choose KHQR and tap Exact or enter an amount and tap Add.
+The customer scans the image and enters the displayed amount. Verify receipt
+in the merchant app before confirming, then complete the sale. The POS does
+not receive automatic bank confirmation.
+
 ## Everyday commands
 
 | Command | What it does |

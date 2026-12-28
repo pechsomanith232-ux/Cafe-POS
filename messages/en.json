@@ -167,6 +167,10 @@
       "items": "{count, plural, one {# item} other {# items}}"
     },
     "pay": {
+      "qrTitle": "Scan to pay with KHQR",
+      "qrVerify": "Check the amount in your merchant app before confirming.",
+      "qrMissing": "QR image unavailable. Check public/khqr.jpg or use your printed KHQR.",
+      "qrReceived": "Confirm payment received",
       "enterAmount": "Enter an amount.",
       "chooseCustomer": "Choose the customer to charge.",
       "paid": "Paid",
@@ -199,6 +203,7 @@
       "statusRefunded": "Refunded",
       "statusVoided": "Voided",
       "recentTitle": "Recent orders",
+      "dailyNet": "Daily net {amount}",
       "recentDescription": "Reprint a receipt or refund a paid order.",
       "loading": "Loading…",
       "noPaid": "No paid orders yet.",

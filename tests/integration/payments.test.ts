@@ -3,7 +3,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { auditLog, branches, items, orderLines, paymentMethods, refundLines, registers, stockLevels, stockMovements } from "@/backend/db/schema";
 import { ApprovalRequiredError, PinError, ValidationError } from "@/lib/errors";
 import { ForbiddenError } from "@/backend/permissions";
-import { getOrder, getPosMenu, getShiftReport } from "@/backend/queries/pos";
+import { getOrder, getPosMenu, getShiftReport, listRecentOrders } from "@/backend/queries/pos";
 import { setOpeningStock } from "@/backend/services/inventory";
 import { saveModifierGroup, saveProduct } from "@/backend/services/menu";
 import { saveOrder, type SaveOrderInput } from "@/backend/services/orders";
@@ -157,6 +157,8 @@ describe("Phase 6 acceptance", () => {
       await payOrder(w.owner, c.id, { registerId: w.reg.id, tenders: [{ methodId: w.methods.card, currencyCode: "USD", amount: "3" }], changeCurrency: "USD" });
       const bl = (await getOrder(w.owner, b.id)).lines[0];
       await refundOrder(w.owner, b.id, { registerId: w.reg.id, reason: "Burnt", approval: w.approval, method: { methodId: w.methods.cash, currencyCode: "KHR" }, lines: [{ orderLineId: bl.id, qty: 1, restock: false }] }); // −4,100 KHR
+      const [recent] = await listRecentOrders(w.owner, w.b1.id, { limit: 1 });
+      expect(Number(recent.dailyNet)).toBe(8.75); // All three sales less the refund, before LIMIT.
       await addCashMovement(w.owner, { registerId: w.reg.id, branchId: w.b1.id, type: "pay_out", currencyCode: "USD", amount: "2", reason: "Ice" });
       await addCashMovement(w.owner, { registerId: w.reg.id, branchId: w.b1.id, type: "pay_in", currencyCode: "KHR", amount: "10000", reason: "Change top-up" });
       const rep = await getShiftReport(w.owner, w.shift.id);
@@ -275,7 +277,7 @@ describe("refund screen data", () => {
   it("lists recent paid orders and suggests restock only for resale items", async () => {
     await withRollback(async (tx) => {
       const w = await setup(tx);
-      const { getRefundable, listRecentOrders } = await import("@/backend/queries/pos");
+      const { getRefundable } = await import("@/backend/queries/pos");
       const o = await w.order([line(w.v("Water", "Bottle"), 2), line(w.v("Latte", "Regular")), line(w.v("Cookie", "Each"))]);
       await payOrder(w.owner, o.id, { registerId: w.reg.id, tenders: [w.cash("USD", "10")], changeCurrency: "USD" });
       expect((await listRecentOrders(w.owner, w.b1.id)).map((r) => [r.id, r.status])).toEqual([[o.id, "paid"]]);
