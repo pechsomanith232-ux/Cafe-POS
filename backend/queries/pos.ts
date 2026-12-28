@@ -257,12 +257,18 @@ export type ShiftReport = Awaited<ReturnType<typeof getShiftReport>>;
 export async function listRecentOrders(ctx: AppContext, branchId: string, opts: { limit?: number } = {}) {
   assertBranchAccess(ctx, branchId);
   requirePermission(ctx, branchId, "pos.sell");
+  const eventTime = sql`coalesce(${orders.paidAt}, ${orders.voidedAt}, ${orders.createdAt})`;
+  const day = sql`(${eventTime} at time zone 'Asia/Phnom_Penh')::date`;
   return ctx.db.select({
+    // Window over the entire branch day before applying the recent-order limit.
+    paymentDay: sql<string>`to_char(${day}, 'YYYY-MM-DD')`,
+    dailyNet: sql<string>`sum(case when ${orders.status} = 'voided' then 0
+      else ${orders.total} - ${orders.refundedTotal} end) over (partition by ${day})::text`,
     id: orders.id, orderNo: orders.orderNo, queueNo: orders.queueNo, status: orders.status, total: orders.total, refundedTotal: orders.refundedTotal,
     paidAt: orders.paidAt, voidedAt: orders.voidedAt, orderType: orders.orderType, createdByName: user.name,
   }).from(orders).innerJoin(user, eq(user.id, orders.createdBy))
     .where(and(eq(orders.branchId, branchId), inArray(orders.status, ["paid", "partially_refunded", "refunded", "voided"])))
-    .orderBy(desc(sql`coalesce(${orders.paidAt}, ${orders.voidedAt})`), desc(orders.orderNo)).limit(opts.limit ?? 50);
+    .orderBy(desc(eventTime), desc(orders.orderNo)).limit(opts.limit ?? 50);
 }
 export type RecentOrderRow = Awaited<ReturnType<typeof listRecentOrders>>[number];
 

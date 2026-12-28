@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { Printer, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState, useTransition } from "react";
@@ -37,6 +38,8 @@ export function PayDialog({
   const [methodId, setMethodId] = useState(cashId);
   const [currency, setCurrency] = useState("USD");
   const [amount, setAmount] = useState("");
+  const [qrAmount, setQrAmount] = useState<string | null>(null);
+  const [qrFailed, setQrFailed] = useState(false);
   const [tenders, setTenders] = useState<TenderRow[]>([]);
   const [changeCurrency, setChangeCurrency] = useState("USD");
   const [customers, setCustomers] = useState<{ id: string; name: string; balance: string; creditLimit: string | null }[] | null>(null);
@@ -69,6 +72,15 @@ export function PayDialog({
   };
   const add = (value: string) => {
     if (!/^\d+(\.\d{1,4})?$/.test(value) || Number(value) <= 0) return void toast.error(t("enterAmount"));
+    if (method(methodId)?.type === "khqr") {
+      setQrFailed(false);
+      setQrAmount(value);
+      return;
+    }
+    recordTender(value);
+  };
+
+  const recordTender = (value: string) => {
     setTenders((t) => [...t, { key: Date.now(), methodId, currencyCode: currency, amount: value }]);
     setAmount("");
   };
@@ -110,6 +122,30 @@ export function PayDialog({
           </DialogTitle>
           <DialogDescription>{t("description")}</DialogDescription>
         </DialogHeader>
+        {qrAmount && (
+          <Dialog open onOpenChange={(open) => { if (!open) setQrAmount(null); }}>
+            <DialogContent className="max-h-[95dvh] overflow-y-auto sm:max-w-sm">
+              <DialogHeader>
+                <DialogTitle>{t("qrTitle")}</DialogTitle>
+                <DialogDescription>{t("qrVerify")}</DialogDescription>
+              </DialogHeader>
+              <p className="text-center text-2xl font-semibold tabular-nums">{fmt(currency, qrAmount)}</p>
+              {qrFailed ? (
+                <p role="alert" className="text-sm text-destructive">{t("qrMissing")}</p>
+              ) : (
+                <div className="relative mx-auto aspect-[450/610] w-full max-w-[40dvh] overflow-hidden rounded-lg">
+                  {/* Frame the KHQR card within the original ABA portrait. */}
+                  <Image unoptimized src="/khqr.jpg" alt={t("qrTitle")} width={905} height={1280}
+                    className="absolute -left-[50.5%] -top-[47.5%] h-auto w-[201%] max-w-none"
+                    onError={() => setQrFailed(true)} />
+                </div>
+              )}
+              <Button className="h-12" onClick={() => { recordTender(qrAmount); setQrAmount(null); }}>
+                {t("qrReceived")}
+              </Button>
+            </DialogContent>
+          </Dialog>
+        )}
         <div className="grid gap-4 md:grid-cols-[1fr_15rem]">
           <div className="grid content-start gap-3">
             <TogglePills className="grid grid-cols-3" itemClassName="h-12 min-w-0 px-2 leading-tight whitespace-normal" value={methodId}

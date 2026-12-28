@@ -409,7 +409,7 @@ export function PosScreen(p: Props) {
           onPay={(pay) => payAction(cartToInput(useCart.getState(), p.branchId, p.registerId), { registerId: p.registerId, ...pay })}
           onNewOrder={() => { setPaying(false); cart.clear(); router.refresh(); }} />
       )}
-      {recent && <RecentOrdersDialog onClose={() => setRecent(false)} onRefund={(id) => { setRecent(false); setRefundId(id); }} />}
+      {recent && <RecentOrdersDialog formatKhr={khr} onClose={() => setRecent(false)} onRefund={(id) => { setRecent(false); setRefundId(id); }} />}
       {refundId && <RefundDialog orderId={refundId} registerId={p.registerId} methods={p.methods} onClose={() => setRefundId(null)} />}
       {voiding && cart.orderId && <VoidDialog orderId={cart.orderId} orderLabel={`#${cart.queueNo}`} onClose={() => setVoiding(false)} onVoided={() => { setVoiding(false); cart.clear(); router.refresh(); }} />}
       {cashMove && <CashMovementDialog branchId={p.branchId} registerId={p.registerId} onClose={() => setCashMove(false)} />}

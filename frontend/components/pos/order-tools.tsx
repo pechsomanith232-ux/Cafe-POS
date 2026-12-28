@@ -3,7 +3,7 @@
 import { Minus, Plus, Printer } from "lucide-react";
 import { useRouter } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useState, useTransition } from "react";
+import { Fragment, useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { cashMovementAction, closeShiftAction, recentOrdersAction, refundableAction, refundOrderAction, shiftReportAction, voidOrderAction } from "@/app/[locale]/pos/actions";
 import { Field } from "@/frontend/components/shared/field";
@@ -23,27 +23,42 @@ import type { PayMethod } from "./pay-dialog";
 const money = (code: string, v: string | null) => (code === "KHR" ? `${num(v, 0)}៛` : usd(v));
 
 /** Recent paid / refunded / voided orders: reprint or refund. */
-export function RecentOrdersDialog({ onClose, onRefund }: { onClose: () => void; onRefund: (id: string) => void }) {
+export function RecentOrdersDialog({ onClose, onRefund, formatKhr }: {
+  onClose: () => void;
+  onRefund: (id: string) => void;
+  formatKhr: (amount: string) => string;
+}) {
   const t = useTranslations("Pos.tools");
   const [rows, setRows] = useState<RecentOrderRow[] | null>(null);
   useEffect(() => { recentOrdersAction().then((r) => (r.ok ? setRows(r.data) : toast.error(r.error))); }, []);
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-xl">
-        <DialogHeader><DialogTitle>{t("recentTitle")}</DialogTitle><DialogDescription>{t("recentDescription")}</DialogDescription></DialogHeader>
+        <DialogHeader>
+          <DialogTitle>{t("recentTitle")}</DialogTitle>
+          <DialogDescription>{t("recentDescription")}</DialogDescription>
+        </DialogHeader>
         <div className="grid max-h-[60vh] gap-2 overflow-y-auto">
           {rows === null && <p className="text-sm text-muted-foreground">{t("loading")}</p>}
           {rows?.length === 0 && <p className="text-sm text-muted-foreground">{t("noPaid")}</p>}
-          {rows?.map((o) => (
-            <div key={o.id} className="flex items-center gap-2 rounded-md border p-2 text-sm">
-              <div className="min-w-0 flex-1">
-                <div className="font-medium">#{o.queueNo} · {o.orderNo} <Badge variant="outline">{({ paid: t("statusPaid"), partially_refunded: t("statusPartRefunded"), refunded: t("statusRefunded"), voided: t("statusVoided") } as Record<string, string>)[o.status]}</Badge></div>
-                <div className="text-xs text-muted-foreground">{(o.paidAt ?? o.voidedAt) ? new Date((o.paidAt ?? o.voidedAt)!).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""} · {o.createdByName}{Number(o.refundedTotal) > 0 ? ` · ${t("refundedAmount", { amount: usd(o.refundedTotal) })}` : ""}</div>
+          {rows?.map((o, index) => (
+            <Fragment key={o.id}>
+              {o.paymentDay !== rows[index - 1]?.paymentDay && (
+                <h3 className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-1 rounded-md bg-muted px-3 py-2 text-sm font-semibold">
+                  <time dateTime={o.paymentDay}>{o.paymentDay.split("-").reverse().join("/")}</time>
+                  <span className="tabular-nums">{t("dailyNet", { amount: [usd(o.dailyNet), formatKhr(o.dailyNet)].filter(Boolean).join(" · ") })}</span>
+                </h3>
+              )}
+              <div className="flex items-center gap-2 rounded-md border p-2 text-sm">
+                <div className="min-w-0 flex-1">
+                  <div className="font-medium">#{o.queueNo} · {o.orderNo} <Badge variant="outline">{({ paid: t("statusPaid"), partially_refunded: t("statusPartRefunded"), refunded: t("statusRefunded"), voided: t("statusVoided") } as Record<string, string>)[o.status]}</Badge></div>
+                  <div className="text-xs text-muted-foreground">{(o.paidAt ?? o.voidedAt) ? new Date((o.paidAt ?? o.voidedAt)!).toLocaleTimeString([], { timeZone: "Asia/Phnom_Penh", hour: "2-digit", minute: "2-digit" }) : ""} · {o.createdByName}{Number(o.refundedTotal) > 0 ? ` · ${t("refundedAmount", { amount: usd(o.refundedTotal) })}` : ""}</div>
+                </div>
+                <span className="tabular-nums">{usd(o.total)}</span>
+                {o.status !== "voided" && <Button size="sm" variant="ghost" aria-label={t("reprint", { orderNo: o.orderNo })} onClick={() => window.open(`/receipt/${o.id}?print=1&reprint=1`, "_blank", "noopener")}><Printer /></Button>}
+                {(o.status === "paid" || o.status === "partially_refunded") && <Button size="sm" variant="outline" onClick={() => onRefund(o.id)}>{t("refund")}</Button>}
               </div>
-              <span className="tabular-nums">{usd(o.total)}</span>
-              {o.status !== "voided" && <Button size="sm" variant="ghost" aria-label={t("reprint", { orderNo: o.orderNo })} onClick={() => window.open(`/receipt/${o.id}?print=1&reprint=1`, "_blank", "noopener")}><Printer /></Button>}
-              {(o.status === "paid" || o.status === "partially_refunded") && <Button size="sm" variant="outline" onClick={() => onRefund(o.id)}>{t("refund")}</Button>}
-            </div>
+            </Fragment>
           ))}
         </div>
       </DialogContent>
